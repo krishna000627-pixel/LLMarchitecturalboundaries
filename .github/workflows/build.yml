@@ -140,7 +140,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .zenodo_record_id Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf
           if ! git diff --cached --quiet; then
-            git commit -m "chore: publish Zenodo record ${NEW_ID} and sync PDF [skip ci]"
+            git commit -m "chore: publish Zenodo record ${NEW_ID} and sync PDF"
             git pull --rebase -X theirs origin main
             git push origin HEAD:main
           fi
