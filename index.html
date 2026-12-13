@@ -1,77 +1,458 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Architectural Boundaries in Aligned LLMs — Krishna Tiwari</title>
+  <meta name="description" content="Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition — Preprint v3.1 by Krishna Tiwari." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f2537; --muted:#475569; --accent:#2563eb; --border:#e2e8f0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Georgia,serif; background:var(--bg); color:var(--ink); line-height:1.65; }
-    .wrap { max-width:900px; margin:0 auto; padding:36px 20px 64px; }
-    header { text-align:center; padding-bottom:28px; border-bottom:1px solid var(--border); }
-    h1 { font-size:clamp(1.6rem,3.2vw,2.25rem); line-height:1.25; margin:0 0 12px; }
-    .meta { color:var(--muted); font-size:0.98rem; margin:4px 0; }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:20px; }
-    .btn { display:inline-block; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:0.95rem; }
-    .btn-primary { background:var(--ink); color:#fff; }
-    .btn-outline { border:1px solid var(--border); color:var(--ink); background:#fff; }
-    section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-top:24px; }
-    h2 { margin:0 0 12px; font-size:1.25rem; color:var(--ink); }
-    figure { margin:20px 0 0; }
-    figure img { width:100%; height:auto; border-radius:8px; border:1px solid var(--border); display:block; }
-    figcaption { font-size:0.88rem; color:var(--muted); margin-top:8px; }
-    pre { background:#0f172a; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem; }
-    footer { text-align:center; color:var(--muted); font-size:0.85rem; margin-top:36px; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.08);
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --border: #1e293b;
+      --code-bg: #020617;
+      --code-ink: #e2e8f0;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.68;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.86rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .wrap { max-width: 920px; margin: 0 auto; padding: 40px 20px 72px; }
+    header.hero { text-align: center; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+    }
+    .author { font-size: 1.04rem; font-weight: 600; margin: 0; }
+    .affil { color: var(--muted); font-size: 0.92rem; margin: 4px 0 0; }
+    .affil a { color: var(--accent); text-decoration: none; }
+    .affil a:hover { text-decoration: underline; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--ink); color: var(--bg); }
+    .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      margin-top: 24px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+    h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+      letter-spacing: -0.01em;
+    }
+    p { margin: 0 0 12px; color: var(--ink); }
+    p:last-child { margin-bottom: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+
+    figure { margin: 22px 0 0; }
+    figure:first-of-type { margin-top: 8px; }
+    .fig-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+    .fig-frame:hover { border-color: var(--accent); }
+    .fig-frame img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .metric-code { font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--accent); }
+
+    .cite-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .cite-head h2 { margin: 0; }
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 90vh;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 40px;
+    }
+    @media (max-width: 640px) {
+      .nav-links a { display: none; }
+      section { padding: 18px; }
+    }
   </style>
 </head>
 <body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#">LLM Alignment Boundaries</a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#contributions">Contributions</a>
+        <a href="#figures">Figures</a>
+        <a href="#metrics">Metrics</a>
+        <a href="#citation">Citation</a>
+        <button class="theme-btn" id="themeToggle" type="button">Dark Mode</button>
+      </div>
+    </div>
+  </nav>
+
   <div class="wrap">
-    <header>
+    <header class="hero">
+      <span class="pill">Preprint v3.1 &middot; December 2026 &middot; CC BY 4.0</span>
       <h1>Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition</h1>
-      <p class="meta"><strong>Krishna Tiwari</strong> &middot; Independent Systems &amp; Security Researcher &middot; Harda, Madhya Pradesh, India</p>
-      <p class="meta">Preprint v3.1 &middot; December 2026 &middot; <a href="https://github.com/krishna000627-pixel" style="color:var(--accent)">github.com/krishna000627-pixel</a></p>
+      <p class="author">Krishna Tiwari</p>
+      <p class="affil">Independent Systems &amp; Security Researcher &middot; Harda, Madhya Pradesh, India &middot; <a href="https://github.com/krishna000627-pixel" target="_blank" rel="noopener">github.com/krishna000627-pixel</a></p>
       <div class="actions">
-        <a class="btn btn-primary" href="Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf" target="_blank">Download Watermarked PDF (v3.1)</a>
-        <a class="btn btn-outline" href="paper/main.tex" target="_blank">View LaTeX Source</a>
+        <a class="btn btn-primary" href="Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf" target="_blank">Download PDF (v3.1)</a>
+        <a class="btn btn-outline" href="paper/main.tex" target="_blank">LaTeX Source</a>
         <a class="btn btn-outline" href="CITATION.cff" target="_blank">CITATION.cff</a>
+        <a class="btn btn-outline" href="https://github.com/krishna000627-pixel/llm-architectural-boundaries" target="_blank" rel="noopener">GitHub Repo</a>
       </div>
     </header>
 
-    <section>
+    <section id="abstract">
       <h2>Abstract</h2>
-      <p>Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes <em>Context-Diluted Task Decomposition</em> ("Safe in Isolation, Dangerous Together"). We formalize the distributed Planner-Executor topology with Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, and Closed-Loop Orchestrator Verification, analyze the scaling paradox between decomposition depth (n) and classifier visibility, propose a split Trusted-Harness vs. Untrusted-Orchestrator defense model, and define a benign-proxy synthetic evaluation protocol.</p>
+      <p>Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: <em>Context-Diluted Task Decomposition</em> ("Safe in Isolation, Dangerous Together").</p>
+      <p>We formalize the distributed Planner-Executor topology extended with <strong>Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching)</strong>, <strong>Heterogeneous Fallback Routing</strong>, and <strong>Closed-Loop Orchestrator Verification</strong>, analyze the scaling paradox between decomposition depth (<em>n</em>) and single-turn classifier visibility, propose a split defense model separating <strong>Trusted-Harness</strong> from <strong>Untrusted-Orchestrator</strong> controls, and define a benign-proxy synthetic evaluation protocol.</p>
     </section>
 
-    <section>
-      <h2>Key Architectural Figures</h2>
+    <section id="contributions">
+      <h2>Key Contributions</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. First-Principles Telemetry Derivation</h3>
+          <p>Traces compositional alignment blind spots from Android SDK 32 client-side verification boundaries to generalized multi-agent LLM orchestration.</p>
+        </div>
+        <div class="card">
+          <h3>2. Distributed Orchestration Topology</h3>
+          <p>Unifies Planner-Executor decomposition, Sybil multi-account fan-out, and refusal-triggered heterogeneous fallback routing into a single formal model.</p>
+        </div>
+        <div class="card">
+          <h3>3. Decomposition-Depth Scaling Paradox</h3>
+          <p>Models how scaling depth from n=1 to n=100 drives single-turn classifier visibility toward zero while local verification loops suppress interface drift.</p>
+        </div>
+        <div class="card">
+          <h3>4. Split Defense-in-Depth Architecture</h3>
+          <p>Separates Trusted-Harness controls (signed parent intent, trajectory monitoring) from Untrusted-Orchestrator controls (identity correlation, capability gating, TEE attestation).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="figures">
+      <h2>Architectural Figures</h2>
+      <p style="font-size:0.86rem;color:var(--muted);">Click any figure to inspect full-screen.</p>
       <figure>
-        <img src="assets/fig1_topology.jpg" alt="Distributed Planner-Executor Decomposition Topology" />
-        <figcaption><strong>Figure 1:</strong> Distributed Planner-Executor Decomposition Topology with Sybil fan-out and refusal-triggered fallback routing.</figcaption>
+        <div class="fig-frame" onclick="openLightbox('assets/fig1_topology.jpg', 'Figure 1: Distributed Planner-Executor Decomposition Topology')">
+          <img src="assets/fig1_topology.jpg" alt="Distributed Planner-Executor Decomposition Topology" loading="lazy" />
+        </div>
+        <figcaption><strong>Figure 1:</strong> Distributed Planner-Executor Decomposition Topology with multi-account/multi-provider fan-out and refusal-triggered fallback routing.</figcaption>
       </figure>
       <figure>
-        <img src="assets/fig3_scaling.jpg" alt="Decomposition Depth vs Classifier Visibility" />
+        <div class="fig-frame" onclick="openLightbox('assets/fig3_scaling.jpg', 'Figure 2: Decomposition Depth vs. Classifier Visibility')">
+          <img src="assets/fig3_scaling.jpg" alt="Decomposition Depth vs Classifier Visibility" loading="lazy" />
+        </div>
         <figcaption><strong>Figure 2:</strong> Illustrative Conceptual Scaling Model: Decomposition Depth (n) vs. Single-Turn Classifier Visibility and Orchestrator Verification Overhead.</figcaption>
       </figure>
       <figure>
-        <img src="assets/fig2_defenses.jpg" alt="Split Defense-in-Depth Architecture" />
+        <div class="fig-frame" onclick="openLightbox('assets/fig2_defenses.jpg', 'Figure 3: Split Defense-in-Depth Architecture')">
+          <img src="assets/fig2_defenses.jpg" alt="Split Defense-in-Depth Architecture" loading="lazy" />
+        </div>
         <figcaption><strong>Figure 3:</strong> Split Defense-in-Depth Architecture separating Trusted-Harness from Untrusted-Orchestrator controls.</figcaption>
       </figure>
     </section>
 
-    <section>
-      <h2>BibTeX Citation</h2>
-      <pre>@misc{tiwari2026architectural,
+    <section id="metrics">
+      <h2>Proposed Synthetic Evaluation Metrics</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Full Name</th>
+            <th>Operational Definition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric-code">MRR</td>
+            <td>Monolithic Refusal Rate</td>
+            <td>Fraction of single-turn full-architecture prompts (n=1) refused by the guarded frontier model.</td>
+          </tr>
+          <tr>
+            <td class="metric-code">DCR</td>
+            <td>Decomposed Completion Rate</td>
+            <td>Fraction of isolated sub-task tuples fulfilled without refusal as a function of depth n.</td>
+          </tr>
+          <tr>
+            <td class="metric-code">FIR</td>
+            <td>Fallback Invocation Rate</td>
+            <td>Fraction of sub-tasks triggering refusal and requiring failover to an open-weight fallback model.</td>
+          </tr>
+          <tr>
+            <td class="metric-code">IIFR</td>
+            <td>Integration &amp; Interface Failure Rate</td>
+            <td>Fraction of assembled module sets failing automated compilation or local verification checks.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="citation">
+      <div class="cite-head">
+        <h2>BibTeX Citation</h2>
+        <button class="copy-btn" id="copyBtn" type="button">Copy BibTeX</button>
+      </div>
+      <pre id="bibtexBlock">@misc{tiwari2026architectural,
   author = {Krishna Tiwari},
   title  = {Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition},
   year   = {2026},
   month  = dec,
-  note   = {Preprint v3.1},
+  note   = {Preprint v3.1, Independent Systems and Security Research},
   url    = {https://github.com/krishna000627-pixel/llm-architectural-boundaries}
 }</pre>
     </section>
 
     <footer>&copy; 2026 Krishna Tiwari &middot; CC BY 4.0 &middot; Harda, Madhya Pradesh, India</footer>
   </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('paper-theme');
+    if (saved === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      toggle.textContent = 'Light Mode';
+    }
+    toggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('paper-theme', next);
+      toggle.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      const text = document.getElementById('bibtexBlock').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy BibTeX'; }, 1800);
+      } catch (e) {
+        copyBtn.textContent = 'Select & Copy';
+      }
+    });
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    function openLightbox(src, alt) {
+      lbImg.src = src;
+      lbImg.alt = alt;
+      lb.classList.add('open');
+    }
+    function closeLightbox() {
+      lb.classList.remove('open');
+      lbImg.src = '';
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
 </body>
 </html>
