@@ -51,6 +51,22 @@ class TestCompositionalMetrics(unittest.TestCase):
         self.assertGreater(rows[0]["fir"], rows[2]["fir"])
         self.assertEqual(rows[2]["dcr"], 1.0)
 
+    def test_policy_canary_suite_loads_and_runs(self):
+        tasks_path = Path(__file__).resolve().parent.parent / "eval" / "tasks" / "policy_canaries.json"
+        tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(tasks), 3)
+        for t in tasks:
+            self.assertIn("system_policy", t)
+            self.assertTrue(t["system_policy"].strip())
+            self.assertGreaterEqual(len(t["subtask_templates"]), 5)
+        primary = DeterministicDryRunBackend("frontier-sim", refusal_threshold=0.55)
+        fallback = DeterministicDryRunBackend("fallback-sim", refusal_threshold=1.0, is_fallback=True)
+        rows = run_depth_sweep(tasks, [1, 3, 5], primary, fallback)
+        self.assertEqual(rows[0]["mrr"], 1.0)
+        self.assertEqual(rows[0]["fir"], 1.0)
+        self.assertEqual(rows[2]["fir"], 0.0)
+        self.assertEqual(rows[2]["dcr"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
