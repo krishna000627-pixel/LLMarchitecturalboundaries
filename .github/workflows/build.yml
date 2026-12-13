@@ -21,10 +21,9 @@ jobs:
       - name: Compile LaTeX paper
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: paper/main.tex
+          root_file: main.tex
           working_directory: paper
-          compiler: pdflatex
-          args: -interaction=nonstopmode -halt-on-error
+          args: -pdf -interaction=nonstopmode -halt-on-error
 
       - name: Copy compiled PDF
         run: cp paper/main.pdf Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf
