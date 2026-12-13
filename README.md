@@ -1,11 +1,11 @@
 # Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs
 
-**Author:** Krishna Tiwari — Independent Systems & Security Researcher (Harda, Madhya Pradesh, India)  
+**Author:** Krishna Tiwari — Independent Systems & Security Researcher (Harda, Madhya Pradesh, India) | ORCID: [0009-0005-4562-8883](https://orcid.org/0009-0005-4562-8883)  
 **Version:** Preprint v3.3 (December 2026)  
 **DOI (All Versions):** [10.5281/zenodo.25164032](https://doi.org/10.5281/zenodo.25164032)  
 **License:** CC BY 4.0  
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--4562--8883-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-4562-8883)
 
 **[Download Watermarked PDF (v3.3)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
 

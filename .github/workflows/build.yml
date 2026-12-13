@@ -84,7 +84,7 @@ jobs:
               "publication_type": "preprint",
               "publication_date": datetime.date.today().isoformat(),
               "version": tag,
-              "creators": [{"name": "Tiwari, Krishna", "affiliation": "Independent Systems & Security Researcher, Harda, Madhya Pradesh, India"}],
+              "creators": [{"name": "Tiwari, Krishna", "affiliation": "Independent Systems & Security Researcher, Harda, Madhya Pradesh, India", "orcid": "0009-0005-4562-8883"}],
               "description": "Defensive architectural preprint formalizing Context-Diluted Task Decomposition (Safe in Isolation, Unsafe in Composition), Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, Decomposition-Depth Scaling, Split Trusted-Harness vs. Untrusted-Orchestrator Defenses, and a benign-proxy Synthetic Evaluation Protocol (MRR, DCR, FIR, IIFR) with live empirical Policy-Canary validation.",
               "keywords": ["AI Safety", "LLM Alignment", "Compositional Security", "Multi-Agent Systems", "Context Dilution", "Sybil Fan-Out", "Defense-in-Depth"],
               "related_identifiers": [
