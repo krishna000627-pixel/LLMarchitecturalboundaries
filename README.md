@@ -2,10 +2,10 @@
 
 **Author:** Krishna Tiwari — Independent Systems & Security Researcher (Harda, Madhya Pradesh, India)  
 **Version:** Preprint v3.1 (December 2026)  
-**DOI:** [10.5281/zenodo.25164033](https://doi.org/10.5281/zenodo.25164033)  
+**DOI:** [10.5281/zenodo.25164032](https://doi.org/10.5281/zenodo.25164032)  
 **License:** CC BY 4.0  
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164033.svg)](https://doi.org/10.5281/zenodo.25164033)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032)
 
 **[Download Watermarked PDF (v3.1)](Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf)** | **[LaTeX Source](paper/main.tex)**
 
@@ -42,7 +42,7 @@ We formalize the distributed **Planner-Executor Topology** extended with **Multi
   year         = {2026},
   month        = dec,
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25164033},
+  doi          = {10.5281/zenodo.25164032},
   note         = {Preprint v3.1, Independent Systems and Security Research},
   url          = {https://github.com/krishna000627-pixel/LLMarchitecturalboundaries}
 }

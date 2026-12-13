@@ -3,7 +3,7 @@ message: "If you reference this architectural preprint, please cite it as below.
 title: "Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition"
 version: "3.1"
 date-released: "2026-12-13"
-doi: "10.5281/zenodo.25164033"
+doi: "10.5281/zenodo.25164032"
 authors:
   - family-names: "Tiwari"
     given-names: "Krishna"

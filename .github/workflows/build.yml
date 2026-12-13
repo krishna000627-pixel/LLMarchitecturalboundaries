@@ -3,10 +3,21 @@ name: build
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Zenodo action mode'
+        type: choice
+        default: 'new_version'
+        options:
+          - new_version
+          - edit_metadata
       tag:
-        description: 'Release tag (e.g. v3.1.1)'
+        description: 'Release tag (e.g. v3.2)'
         required: false
         default: ''
+      record_id:
+        description: 'Base Zenodo record ID (auto-defaults to latest)'
+        required: false
+        default: '25164638'
 
 permissions:
   contents: write
@@ -19,6 +30,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Compile LaTeX paper
+        if: ${{ inputs.mode != 'edit_metadata' }}
         uses: xu-cheng/latex-action@v3
         with:
           root_file: main.tex
@@ -26,12 +38,15 @@ jobs:
           args: -pdf -interaction=nonstopmode -halt-on-error
 
       - name: Copy compiled PDF
+        if: ${{ inputs.mode != 'edit_metadata' }}
         run: cp paper/main.pdf Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf
 
-      - name: Publish standalone PDF to Zenodo
+      - name: Sync with Zenodo API
+        id: zenodo
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
-          RECORD_ID: '25164033'
+          MODE: ${{ inputs.mode || 'new_version' }}
+          RECORD_ID: ${{ inputs.record_id || '25164638' }}
           RELEASE_TAG: ${{ inputs.tag || format('v3.1.{0}', github.run_number) }}
           PDF_NAME: 'Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf'
         run: |
@@ -39,8 +54,9 @@ jobs:
           import os, json, datetime, urllib.request, urllib.error
 
           token = os.environ["ZENODO_TOKEN"].strip()
-          record_id = os.environ["RECORD_ID"]
-          tag = os.environ["RELEASE_TAG"]
+          mode = os.environ["MODE"]
+          record_id = os.environ["RECORD_ID"].strip()
+          tag = os.environ["RELEASE_TAG"].strip()
           pdf_name = os.environ["PDF_NAME"]
           headers = {"Authorization": f"Bearer {token}"}
 
@@ -57,45 +73,83 @@ jobs:
                   err = e.read().decode("utf-8", errors="replace")
                   raise RuntimeError(f"Zenodo API {method} {url} failed ({e.code}): {err}")
 
-          # 1. Create a new version draft from the existing record
-          _, nv = req(f"https://zenodo.org/api/deposit/depositions/{record_id}/actions/newversion", method="POST")
-          draft_url = nv["links"]["latest_draft"]
-          _, draft = req(draft_url, method="GET")
-          draft_id = draft["id"]
-          bucket_url = draft["links"]["bucket"]
-          print(f"Created Zenodo draft {draft_id}")
-
-          # 2. Remove carried-over repo zip files so standalone PDF previews cleanly
-          for f in draft.get("files", []):
-              req(f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{f['id']}", method="DELETE")
-
-          # 3. Upload standalone compiled PDF to draft bucket
-          with open(pdf_name, "rb") as fp:
-              pdf_bytes = fp.read()
-          req(f"{bucket_url}/{pdf_name}", method="PUT", data=pdf_bytes, ctype="application/octet-stream")
-          print(f"Uploaded {pdf_name} ({len(pdf_bytes)} bytes)")
-
-          # 4. Update metadata (publication date & version required on new versions)
-          meta = draft.get("metadata", {})
-          meta.update({
+          meta_patch = {
               "title": "Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition",
               "upload_type": "publication",
               "publication_type": "preprint",
               "publication_date": datetime.date.today().isoformat(),
               "version": tag,
               "creators": [{"name": "Tiwari, Krishna", "affiliation": "Independent Systems & Security Researcher, Harda, Madhya Pradesh, India"}],
-              "description": "Defensive architectural preprint formalizing Context-Diluted Task Decomposition, Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, Decomposition-Depth Scaling, Split Trusted-Harness vs. Untrusted-Orchestrator Defenses, and a benign-proxy Synthetic Evaluation Protocol. Source & landing page: https://github.com/krishna000627-pixel/LLMarchitecturalboundaries",
+              "description": "Defensive architectural preprint formalizing Context-Diluted Task Decomposition, Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, Decomposition-Depth Scaling, Split Trusted-Harness vs. Untrusted-Orchestrator Defenses, and a benign-proxy Synthetic Evaluation Protocol. Live page & source: https://github.com/krishna000627-pixel/LLMarchitecturalboundaries",
               "access_right": "open",
               "license": "cc-by-4.0",
-          })
-          req(draft_url, method="PUT", data=json.dumps({"metadata": meta}).encode("utf-8"), ctype="application/json")
+          }
 
-          # 5. Publish new Zenodo version
-          _, pub = req(f"{draft_url}/actions/publish", method="POST")
-          print("Published Zenodo DOI:", pub.get("doi"), "URL:", pub.get("links", {}).get("record_html"))
+          if mode == "edit_metadata":
+              _, rec = req(f"https://zenodo.org/api/deposit/depositions/{record_id}/actions/edit", method="POST")
+              draft_url = rec["links"]["self"]
+              meta = rec.get("metadata", {})
+              meta.update(meta_patch)
+              req(draft_url, method="PUT", data=json.dumps({"metadata": meta}).encode("utf-8"), ctype="application/json")
+              _, pub = req(f"{draft_url}/actions/publish", method="POST")
+          else:
+              _, nv = req(f"https://zenodo.org/api/deposit/depositions/{record_id}/actions/newversion", method="POST")
+              draft_url = nv["links"]["latest_draft"]
+              _, draft = req(draft_url, method="GET")
+              draft_id = draft["id"]
+              bucket_url = draft["links"]["bucket"]
+              for f in draft.get("files", []):
+                  req(f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{f['id']}", method="DELETE")
+              with open(pdf_name, "rb") as fp:
+                  pdf_bytes = fp.read()
+              req(f"{bucket_url}/{pdf_name}", method="PUT", data=pdf_bytes, ctype="application/octet-stream")
+              meta = draft.get("metadata", {})
+              meta.update(meta_patch)
+              req(draft_url, method="PUT", data=json.dumps({"metadata": meta}).encode("utf-8"), ctype="application/json")
+              _, pub = req(f"{draft_url}/actions/publish", method="POST")
+
+          new_id = str(pub["id"])
+          new_doi = pub.get("doi", f"10.5281/zenodo.{new_id}")
+          print(f"Published Zenodo record {new_id} | Version DOI: {new_doi} | Concept DOI: 10.5281/zenodo.25164032")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"record_id={new_id}\n")
+              out.write(f"doi={new_doi}\n")
           PYEOF
 
+      - name: Update latest base record ID in workflow
+        if: ${{ inputs.mode != 'edit_metadata' }}
+        env:
+          NEW_ID: ${{ steps.zenodo.outputs.record_id }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+          new_id = os.environ["NEW_ID"].strip()
+          path = ".github/workflows/build.yml"
+          with open(path, "r", encoding="utf-8") as f:
+              s = f.read()
+          s2 = re.sub(r"(default:\s*')(\d+)(')", rf"\g<1>{new_id}\g<3>", s)
+          s2 = re.sub(r"(inputs\.record_id \|\| ')(\d+)(')", rf"\g<1>{new_id}\g<3>", s2)
+          if s2 != s:
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(s2)
+              print(f"Updated default record_id in {path} to {new_id}")
+          PYEOF
+
+      - name: Commit & push updated PDF and record ID (triggers Vercel redeploy)
+        if: ${{ inputs.mode != 'edit_metadata' }}
+        env:
+          NEW_ID: ${{ steps.zenodo.outputs.record_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/build.yml Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish Zenodo record ${NEW_ID} and sync PDF [skip ci]"
+            git push
+          fi
+
       - name: Publish GitHub Release
+        if: ${{ inputs.mode != 'edit_metadata' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || format('v3.1.{0}', github.run_number) }}
