@@ -1,0 +1,37 @@
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag for Zenodo DOI (e.g. v3.1)'
+        required: false
+        default: 'v3.1'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX paper
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: paper/main.tex
+          working_directory: paper
+          compiler: pdflatex
+          args: -interaction=nonstopmode -halt-on-error
+
+      - name: Copy compiled PDF
+        run: cp paper/main.pdf Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || format('v3.1.{0}', github.run_number) }}
+          name: Preprint ${{ inputs.tag || format('v3.1.{0}', github.run_number) }}
+          files: Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf
