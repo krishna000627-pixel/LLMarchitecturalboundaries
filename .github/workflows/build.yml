@@ -11,7 +11,7 @@ on:
           - new_version
           - edit_metadata
       tag:
-        description: 'Release tag (e.g. v3.4)'
+        description: 'Release tag (e.g. v3.5)'
         required: false
         default: ''
       record_id:
@@ -47,7 +47,7 @@ jobs:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
           MODE: ${{ inputs.mode || 'new_version' }}
           RECORD_ID_INPUT: ${{ inputs.record_id }}
-          RELEASE_TAG: ${{ inputs.tag || format('v3.4.{0}', github.run_number) }}
+          RELEASE_TAG: ${{ inputs.tag || format('v3.5.{0}', github.run_number) }}
           PDF_NAME: 'Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf'
         run: |
           python3 - << 'PYEOF'
@@ -149,6 +149,6 @@ jobs:
         if: ${{ inputs.mode != 'edit_metadata' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || format('v3.4.{0}', github.run_number) }}
-          name: Preprint ${{ inputs.tag || format('v3.4.{0}', github.run_number) }}
+          tag_name: ${{ inputs.tag || format('v3.5.{0}', github.run_number) }}
+          name: Preprint ${{ inputs.tag || format('v3.5.{0}', github.run_number) }}
           files: Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf

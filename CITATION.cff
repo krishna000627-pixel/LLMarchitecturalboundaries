@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you reference this architectural preprint, please cite it as below."
 title: "Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs"
-version: "3.4"
+version: "3.5"
 date-released: "2026-12-14"
 doi: "10.5281/zenodo.25164032"
 authors:

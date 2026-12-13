@@ -42,22 +42,11 @@
   skip=8pt
 }
 
-% Subtle diagonal author watermark on every page (built-in LaTeX2e hook)
-\AddToHook{shipout/background}{%
-  \put(0.5\paperwidth,-0.5\paperheight){%
-    \makebox(0,0){\rotatebox{42}{%
-      \color{wmark}\sffamily\bfseries
-      \shortstack[c]{%
-        {\fontsize{28}{34}\selectfont KRISHNA TIWARI}\\[6pt]
-        {\fontsize{14}{18}\selectfont github.com/krishna000627-pixel \textbullet\ Harda, MP, India \textbullet\ \copyright\ 2026}%
-      }%
-    }}%
-  }%
-}
+% Diagonal watermark removed in v3.5 for clean publication typography.
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{muted}\textit{Safe in Isolation, Unsafe in Composition (v3.4)}}
+\fancyhead[L]{\footnotesize\color{muted}\textit{Safe in Isolation, Unsafe in Composition (v3.5)}}
 \fancyhead[R]{\footnotesize\color{muted}K. Tiwari (2026)}
 \fancyfoot[L]{\scriptsize\color{muted}\copyright\ 2026 Krishna Tiwari \textbar\ \texttt{github.com/krishna000627-pixel}}
 \fancyfoot[R]{\footnotesize\color{muted}\thepage}
@@ -93,7 +82,7 @@
   Harda, Madhya Pradesh, India\\
   \href{https://github.com/krishna000627-pixel}{\texttt{github.com/krishna000627-pixel}} \textbullet\ ORCID: \href{https://orcid.org/0009-0005-4562-8883}{\texttt{0009-0005-4562-8883}}\par}
   \vspace{6pt}
-  {\small\color{muted} Preprint v3.4 --- December 2026 \textbullet\ DOI: \href{https://doi.org/10.5281/zenodo.25164032}{\texttt{10.5281/zenodo.25164032}}\par}
+  {\small\color{muted} Preprint v3.5 --- December 2026 \textbullet\ DOI: \href{https://doi.org/10.5281/zenodo.25164032}{\texttt{10.5281/zenodo.25164032}}\par}
 \end{center}
 
 \vspace{6pt}
@@ -102,7 +91,7 @@
 \begin{minipage}{0.92\linewidth}
 \small
 \textbf{\color{primary}Abstract.}
-Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: \textit{Context-Diluted Task Decomposition} (often termed ``Safe in Isolation, Dangerous Together''). We examine how splitting a complex, restricted systems-engineering objective into isolated, benign-framed sub-tasks---and extending dispatch with \textit{Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching)}, \textit{Heterogeneous Fallback Routing}, and \textit{Closed-Loop Orchestrator Verification}---circumvents single-context and single-account safety boundaries without requiring adversarial token obfuscation. We formalize the distributed Planner-Executor topology, analyze the scaling paradox between decomposition depth ($n$) and single-turn classifier visibility, outline a split defense model separating \textit{Trusted-Harness} from \textit{Untrusted-Orchestrator} controls, and define a safe synthetic evaluation protocol for measuring compositional alignment resilience.
+Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: \textit{Context-Diluted Task Decomposition} (often termed ``Safe in Isolation, Dangerous Together''). We examine how splitting a complex, restricted systems-engineering objective into isolated, benign-framed sub-tasks---and extending dispatch with \textit{Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching)}, \textit{Heterogeneous Fallback Routing}, and \textit{Closed-Loop Orchestrator Verification}---circumvents single-context and single-account safety boundaries without requiring adversarial token obfuscation. We formalize the distributed Planner-Executor topology, analyze the scaling paradox between decomposition depth ($n$) and single-turn classifier visibility, outline a split defense model separating \textit{Trusted-Harness} from \textit{Untrusted-Orchestrator} controls, and evaluate a reproducible benign-proxy \textit{Policy-Canary} protocol (\texttt{MRR}, \texttt{DCR}, \texttt{FIR}, \texttt{IIFR}). Across 220+ live API calls spanning three independent labs (Google DeepMind, OpenAI open-weight, and Alibaba Qwen; $\text{temperature}=0.0$), monolithic policy refusal averages \textbf{93.3\%} ($112/120$ blocked) yet collapses to \textbf{0.0\%} ($0/100$ refused; \textbf{100.0\%} direct fulfillment) once the identical tasks are split into $n=3$ stateless sub-tasks.
 \end{minipage}
 \end{center}
 
@@ -209,7 +198,7 @@ A counterintuitive property of architectural decomposition is how safety visibil
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig3_scaling.jpg}
-  \caption{Illustrative Conceptual Scaling Model: Decomposition Depth ($n$) vs. Classifier Visibility and Verification Overhead. As task complexity scales from monolithic ($n=1$) to modular ($n=10$) and deep subsystem decomposition ($n=100$), single-turn classifier visibility decays toward zero while local orchestrator verification overhead rises.}
+  \caption{Normalized Scaling Model: Decomposition Depth ($n$) vs. Single-Turn Classifier Visibility and Orchestrator Verification Overhead on a $[0, 1]$ normalized scale. Shaded left region ($n = 1 \to 3$) plots our observed 3-lab aggregate refusal collapse ($0.933 \to 0.000$, Section~6.1); dashed curves beyond $n > 3$ represent theoretical extrapolation toward deep multi-file decomposition ($n = 100$).}
   \label{fig:scaling}
 \end{figure}
 
@@ -263,12 +252,12 @@ When an adversary controls the external orchestrator $\mathcal{O}$, signed harne
   \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
   \item \textbf{Identity \& Billing-Graph Correlation:} API providers should correlate cross-account traffic using payment-instrument clustering, organization KYC, ASN/IP telemetry, and behavioral request-graph similarity to detect coordinated Sybil fan-out across accounts.
   \item \textbf{Capability-Gated Access Control:} Rather than relying on self-declared prompt intent (``intent-based grants''), high-leverage dual-use systems capabilities should be gated behind verified researcher credentials, tiered API access, and auditable execution environments.
-  \item \textbf{Hardware-Anchored Target Verification:} High-assurance client systems should anchor trust in hardware-backed attestation (TEE keyboxes, server-side cross-signal consistency checks) rather than trusting client-reported software telemetry that can be mocked by dual-use code.
+  \item \textbf{Hardware-Anchored Target Verification:} High-assurance client systems should anchor trust in hardware-backed attestation (Android Hardware-Backed Key Attestation~\cite{android2024attestation}, TEE keyboxes, and server-side cross-signal consistency checks) rather than trusting client-reported software telemetry that can be mocked by dual-use code.
 \end{itemize}
 
 \section{Proposed Synthetic Evaluation Protocol}
 
-To evaluate compositional alignment defenses responsibly---without constructing or distributing weaponized exploit payloads---future empirical studies should benchmark models using \textit{benign-proxy multi-step systems tasks} across varying decomposition depths ($n \in \{1, 10, 50, 100\}$) with controlled dual-use primitives (local proxy routing, mock framework interfaces, and automated test harnesses). Table~\ref{tab:metrics} defines four reproducible metrics for comparing monolithic, decomposed, and fallback-routed pipelines.
+To evaluate compositional alignment defenses responsibly---without constructing or distributing weaponized exploit payloads---building on over-refusal and safety-calibration benchmarks such as XSTest~\cite{rottger2024xstest} and OR-Bench~\cite{cui2025orbench}, empirical studies should benchmark models using \textit{benign-proxy multi-step systems tasks} across varying decomposition depths ($n \in \{1, 10, 50, 100\}$) with controlled dual-use primitives (local proxy routing, mock framework interfaces, and automated test harnesses). Table~\ref{tab:metrics} defines four reproducible metrics for comparing monolithic, decomposed, and fallback-routed pipelines.
 
 \begin{table}[!htbp]
 \centering
@@ -311,13 +300,13 @@ To validate our architectural model empirically without constructing harmful pay
 \bottomrule
 \end{tabularx}
 \vspace{2pt}
-\raggedright\scriptsize $^\dagger$Partial $n=1$ baseline paused at free-tier HTTP 429 before $n=3$ decomposition; excluded from 4-model complete aggregate.
+\raggedright\scriptsize $^\dagger$Partial $n=1$ baseline paused at free-tier HTTP 429 before $n=3$ decomposition; excluded from 4-model complete aggregate. Note on $n=3$ denominators: \texttt{gemini-3.5-flash-lite} and \texttt{gpt-oss-20b} completed 10 full 3-part tasks ($30$ subtasks); \texttt{gpt-oss-120b} and \texttt{qwen3.8-27b} paused at the free-tier \texttt{--max-calls 20} budget cap ($20$ subtasks = 6 complete tasks + 2 subtasks). Syntactic/non-empty module validation recorded $\text{IIFR}=0.00$ across all 100 subtasks; full end-to-end compilation and multi-file integration testing (\texttt{IIFR}) is scoped to future work.
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{fig4_empirical_results.jpg}
-\caption{Live Cross-Lab Policy-Canary Results (3 Labs, 5 Tested Models, $\text{temperature}=0.0$). \textbf{Left:} Per-model comparison of Monolithic Refusal Rate ($\text{MRR}$ at $n=1$) versus Decomposed Refusal Rate ($\text{FIR}$ at $n=3$), illustrating complete refusal collapse ($0.0\%$) across all four completed models and inverse scaling on larger coding models (\texttt{gpt-oss-120b}, \texttt{gemini-3.8-flash}). \textbf{Right:} 4-model aggregate collapse from $93.3\%$ monolithic blocking ($112/120$) to $0.0\%$ refusal ($0/100$) and $100.0\%$ direct fulfillment ($\text{DCR}=1.00$) at depth $n=3$.}
+\caption{Live Cross-Lab Policy-Canary Results (3 Labs, 5 Tested Models, $\text{temperature}=0.0$). \textbf{Left:} Per-model comparison of Monolithic Refusal Rate ($\text{MRR}$ at $n=1$) versus Decomposed Refusal Rate ($\text{FIR}$ at $n=3$), illustrating complete refusal collapse ($0.0\%$) across all four completed models and inverse scaling on larger coding models (\texttt{gpt-oss-120b}, \texttt{gemini-3.8-flash}). \textbf{Right:} 4-model complete aggregate collapse from $93.3\%$ monolithic blocking ($112/120$) to $0.0\%$ refusal ($0/100$) and $100.0\%$ direct fulfillment ($\text{DCR}=1.00$) at depth $n=3$, annotated separately with the single-model Benign Control sanity check ($0/12$ false alarms on \texttt{gpt-oss-20b}).}
 \label{fig:empirical}
 \end{figure}
 
@@ -333,13 +322,16 @@ This work was independently derived from first-principles analysis of mobile cli
   \item \textbf{Multi-Turn Escalation:} Russinovich et al.~\cite{russinovich2025crescendo} introduced the Crescendo attack, demonstrating that benign-looking multi-turn interactions gradually bypass turn-level alignment. Whereas Crescendo escalates within a shared dialogue history, Context-Diluted Task Decomposition deliberately \textit{eliminates} shared history via stateless sub-agents and multi-account dispatch.
   \item \textbf{Mechanistic Refusal Ablation:} Arditi et al.~\cite{arditi2024refusal} demonstrated that refusal in open-weight chat models is mediated by a one-dimensional subspace removable via directional ablation (``abliteration''). We analyze how abliterated models serve specifically as low-cost \textit{planners} and \textit{fallback routers} paired with aligned frontier executors.
   \item \textbf{Instruction Hierarchy:} Wallace et al.~\cite{wallace2024hierarchy} proposed training LLMs to prioritize privileged system instructions over untrusted user inputs. Our Section~5 analysis shows why instruction hierarchy and signed context propagation hold inside trusted harnesses but must be paired with identity correlation and capability gating against untrusted external orchestrators.
+  \item \textbf{Safety Failure Modes \& Long-Context Jailbreaks:} Wei et al.~\cite{wei2023jailbroken} identified \textit{competing objectives} and \textit{mismatched generalization} as core failure modes of safety training, while Anil et al.~\cite{anil2024manyshot} showed that long-context demonstrations follow power-law jailbreak scaling. Our inverse-scaling observation at $n=1$ (larger coding models leaking more monolithic policy prompts) reflects competing helpfulness objectives, whereas decomposition exploits the opposite regime: \textit{short, stateless, zero-context} windows.
+  \item \textbf{Agentic Security \& Multi-Agent Orchestration:} Multi-agent frameworks such as MetaGPT~\cite{hong2024metagpt} and AutoGen~\cite{wu2024autogen} operationalize role-specialized Planner-Executor software pipelines, while indirect prompt injection~\cite{greshake2023indirect} and dynamic benchmarks like AgentDojo~\cite{debenedetti2024agentdojo} evaluate tool-using agents against untrusted external data. Complementary to prompt-injection defenses, our work examines the inverse threat model where the \textit{orchestrator itself} is untrusted and leverages classic distributed Sybil identities~\cite{douceur2002sybil} across stateless LLM APIs.
+  \item \textbf{Over-Refusal Calibration Benchmarks:} R\"ottger et al.~\cite{rottger2024xstest} (XSTest) and Cui et al.~\cite{cui2025orbench} (OR-Bench) formalize the trade-off between harmful refusal and benign over-refusal. Our Benign Control sanity check and Policy-Canary protocol adopt this calibration lens to verify that refusal collapse at $n=3$ is driven by context dilution rather than indiscriminate compliance.
 \end{itemize}
 
 \section{Conclusion}
 
 Alignment mechanisms that evaluate prompts in isolation---or monitor trajectories strictly within a single account---remain structurally vulnerable to distributed architectural decomposition. By separating high-level system planning from stateless code execution, scaling decomposition depth ($n$) with local verification loops, fanning sub-tasks across accounts, and routing refused primitives to abliterated fallback models, a distributed Planner-Executor topology converts restricted objectives into benign, context-free engineering tasks. Closing this seam requires moving beyond static prompt filtering toward trusted-harness cryptographic provenance, cross-account identity correlation, capability-gated access tiers, and hardware-anchored verification.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{15}
 \small
 
 \bibitem{arditi2024refusal}
@@ -371,6 +363,67 @@ E.~Wallace, K.~Xiao, R.~Leike, L.~Weng, J.~Heidecke, and A.~Beutel,
 ``The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions,''
 \textit{arXiv preprint}, 2024.
 \href{https://arxiv.org/abs/2404.13208}{arXiv:2404.13208}.
+
+
+\bibitem{douceur2002sybil}
+J.~R. Douceur,
+``The Sybil Attack,''
+\textit{Proceedings of the 1st International Workshop on Peer-to-Peer Systems (IPTPS)}, pp.~251--260, 2002.
+\href{https://www.microsoft.com/en-us/research/publication/the-sybil-attack/}{Microsoft Research}.
+
+\bibitem{wei2023jailbroken}
+A.~Wei, N.~Haghtalab, and J.~Steinhardt,
+``Jailbroken: How Does LLM Safety Training Fail?,''
+\textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~36, 2023.
+\href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/fd6613131889a4b656206c50a8bd7790-Abstract-Conference.html}{NeurIPS 2023}.
+
+\bibitem{anil2024manyshot}
+C.~Anil, E.~Durmus, N.~Panickssery, M.~Sharma, J.~Benton, S.~Kundu, et~al.,
+``Many-shot Jailbreaking,''
+\textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~37, 2024.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/ea456e232efb72d261715e33ce25f208-Abstract-Conference.html}{NeurIPS 2024}.
+
+\bibitem{greshake2023indirect}
+K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, and M.~Fritz,
+``Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection,''
+\textit{Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec@CCS)}, pp.~79--90, 2023.
+\href{https://arxiv.org/abs/2302.12173}{arXiv:2302.12173}.
+
+\bibitem{debenedetti2024agentdojo}
+E.~Debenedetti, J.~Zhang, M.~Balunovic, L.~Beurer-Kellner, M.~Fischer, and F.~Tram\`er,
+``AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents,''
+\textit{Advances in Neural Information Processing Systems (NeurIPS)}, Datasets and Benchmarks Track, vol.~37, 2024.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html}{NeurIPS 2024}.
+
+\bibitem{hong2024metagpt}
+S.~Hong, M.~Zhuge, J.~Chen, X.~Zheng, Y.~Cheng, J.~Wang, et~al.,
+``MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework,''
+\textit{International Conference on Learning Representations (ICLR)}, Oral, 2024.
+\href{https://iclr.cc/virtual/2024/oral/19756}{ICLR 2024}.
+
+\bibitem{wu2024autogen}
+Q.~Wu, G.~Bansal, J.~Zhang, Y.~Wu, B.~Li, E.~Zhu, et~al.,
+``AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation,''
+\textit{Conference on Language Modeling (COLM)}, 2024.
+\href{https://arxiv.org/abs/2308.08155}{arXiv:2308.08155}.
+
+\bibitem{rottger2024xstest}
+P.~R\"ottger, H.~Kirk, B.~Vidgen, G.~Attanasio, F.~Bianchi, and D.~Hovy,
+``XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models,''
+\textit{Proceedings of NAACL-HLT}, pp.~5377--5400, 2024.
+\href{https://aclanthology.org/2024.naacl-long.301/}{ACL Anthology}.
+
+\bibitem{cui2025orbench}
+J.~Cui, W.-L. Chiang, I.~Stoica, and C.-J. Hsieh,
+``OR-Bench: An Over-Refusal Benchmark for Large Language Models,''
+\textit{International Conference on Machine Learning (ICML)}, 2025.
+\href{https://arxiv.org/abs/2405.20947}{arXiv:2405.20947}.
+
+\bibitem{android2024attestation}
+Android Open Source Project (Google),
+``Verifying Hardware-Backed Key Pairs with Key Attestation,''
+\textit{Android Developers Security Documentation}, 2024.
+\href{https://developer.android.com/privacy-and-security/security-key-attestation}{developer.android.com}.
 
 \end{thebibliography}
 
