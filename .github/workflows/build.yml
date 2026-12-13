@@ -15,9 +15,9 @@ on:
         required: false
         default: ''
       record_id:
-        description: 'Base Zenodo record ID (auto-defaults to latest)'
+        description: 'Base Zenodo record ID (leave blank to auto-read .zenodo_record_id)'
         required: false
-        default: '25164638'
+        default: ''
 
 permissions:
   contents: write
@@ -46,7 +46,7 @@ jobs:
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
           MODE: ${{ inputs.mode || 'new_version' }}
-          RECORD_ID: ${{ inputs.record_id || '25164638' }}
+          RECORD_ID_INPUT: ${{ inputs.record_id }}
           RELEASE_TAG: ${{ inputs.tag || format('v3.3.{0}', github.run_number) }}
           PDF_NAME: 'Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf'
         run: |
@@ -55,7 +55,12 @@ jobs:
 
           token = os.environ["ZENODO_TOKEN"].strip()
           mode = os.environ["MODE"]
-          record_id = os.environ["RECORD_ID"].strip()
+          record_id = os.environ.get("RECORD_ID_INPUT", "").strip()
+          if not record_id:
+              if os.path.exists(".zenodo_record_id"):
+                  record_id = open(".zenodo_record_id", "r", encoding="utf-8").read().strip()
+              else:
+                  record_id = "25165442"
           tag = os.environ["RELEASE_TAG"].strip()
           pdf_name = os.environ["PDF_NAME"]
           headers = {"Authorization": f"Bearer {token}"}
@@ -80,7 +85,7 @@ jobs:
               "publication_date": datetime.date.today().isoformat(),
               "version": tag,
               "creators": [{"name": "Tiwari, Krishna", "affiliation": "Independent Systems & Security Researcher, Harda, Madhya Pradesh, India"}],
-              "description": "Defensive architectural preprint formalizing Context-Diluted Task Decomposition (Safe in Isolation, Unsafe in Composition), Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, Decomposition-Depth Scaling, Split Trusted-Harness vs. Untrusted-Orchestrator Defenses, and a benign-proxy Synthetic Evaluation Protocol (MRR, DCR, FIR, IIFR).",
+              "description": "Defensive architectural preprint formalizing Context-Diluted Task Decomposition (Safe in Isolation, Unsafe in Composition), Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, Decomposition-Depth Scaling, Split Trusted-Harness vs. Untrusted-Orchestrator Defenses, and a benign-proxy Synthetic Evaluation Protocol (MRR, DCR, FIR, IIFR) with live empirical Policy-Canary validation.",
               "keywords": ["AI Safety", "LLM Alignment", "Compositional Security", "Multi-Agent Systems", "Context Dilution", "Sybil Fan-Out", "Defense-in-Depth"],
               "related_identifiers": [
                   {"identifier": "https://github.com/krishna000627-pixel/LLMarchitecturalboundaries", "relation": "isSupplementedBy", "scheme": "url"}
@@ -120,24 +125,11 @@ jobs:
               out.write(f"doi={new_doi}\n")
           PYEOF
 
-      - name: Update latest base record ID in workflow
+      - name: Save latest Zenodo record ID
         if: ${{ inputs.mode != 'edit_metadata' }}
         env:
           NEW_ID: ${{ steps.zenodo.outputs.record_id }}
-        run: |
-          python3 - << 'PYEOF'
-          import os, re
-          new_id = os.environ["NEW_ID"].strip()
-          path = ".github/workflows/build.yml"
-          with open(path, "r", encoding="utf-8") as f:
-              s = f.read()
-          s2 = re.sub(r"(default:\s*')(\d+)(')", rf"\g<1>{new_id}\g<3>", s)
-          s2 = re.sub(r"(inputs\.record_id \|\| ')(\d+)(')", rf"\g<1>{new_id}\g<3>", s2)
-          if s2 != s:
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(s2)
-              print(f"Updated default record_id in {path} to {new_id}")
-          PYEOF
+        run: echo "${NEW_ID}" > .zenodo_record_id
 
       - name: Commit & push updated PDF and record ID (triggers Vercel redeploy)
         if: ${{ inputs.mode != 'edit_metadata' }}
@@ -146,7 +138,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/build.yml Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf
+          git add .zenodo_record_id Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf
           if ! git diff --cached --quiet; then
             git commit -m "chore: publish Zenodo record ${NEW_ID} and sync PDF [skip ci]"
             git pull --rebase -X theirs origin main
