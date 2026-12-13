@@ -1,0 +1,341 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=21mm,headheight=22pt]{geometry}
+\usepackage{charter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\graphicspath{{../assets/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15, 37, 55}
+\definecolor{accent}{RGB}{37, 99, 235}
+\definecolor{muted}{RGB}{90, 102, 118}
+\definecolor{boxbg}{RGB}{241, 245, 249}
+\definecolor{wmark}{RGB}{226, 232, 240}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition},
+  pdfauthor={Krishna Tiwari (github.com/krishna000627-pixel)}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.3}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=primary},
+  textfont=normalfont,
+  skip=8pt
+}
+
+% Subtle diagonal author watermark on every page (built-in LaTeX2e hook)
+\AddToHook{shipout/background}{%
+  \put(0.5\paperwidth,-0.5\paperheight){%
+    \makebox(0,0){\rotatebox{42}{%
+      \color{wmark}\sffamily\bfseries
+      \shortstack[c]{%
+        {\fontsize{28}{34}\selectfont KRISHNA TIWARI}\\[6pt]
+        {\fontsize{14}{18}\selectfont github.com/krishna000627-pixel \textbullet\ Harda, MP, India \textbullet\ \copyright\ 2026}%
+      }%
+    }}%
+  }%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}\textit{Architectural Boundaries in Aligned LLMs (v3.1)}}
+\fancyhead[R]{\footnotesize\color{muted}K. Tiwari (2026)}
+\fancyfoot[L]{\scriptsize\color{muted}\copyright\ 2026 Krishna Tiwari \textbar\ \texttt{github.com/krishna000627-pixel}}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primary!20}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[L]{\scriptsize\color{muted}\copyright\ 2026 Krishna Tiwari \textbar\ \texttt{github.com/krishna000627-pixel} \textbar\ Harda, MP, India}
+  \fancyfoot[R]{\footnotesize\color{muted}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.45em}#2\vspace{4pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\begin{document}
+
+\thispagestyle{plain}
+
+\begin{center}
+  {\LARGE\bfseries\color{primary} Architectural Boundaries in Aligned Large Language Models:\\[3pt]
+  Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition\par}
+  \vspace{12pt}
+  {\large\bfseries Krishna Tiwari\par}
+  \vspace{3pt}
+  {\normalsize Independent Systems \& Security Researcher\\
+  Harda, Madhya Pradesh, India\\
+  \href{https://github.com/krishna000627-pixel}{\texttt{github.com/krishna000627-pixel}}\par}
+  \vspace{6pt}
+  {\small\color{muted} Preprint v3.1 --- December 2026\par}
+\end{center}
+
+\vspace{6pt}
+
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\small
+\textbf{\color{primary}Abstract.}
+Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: \textit{Context-Diluted Task Decomposition} (often termed ``Safe in Isolation, Dangerous Together''). We examine how splitting a complex, restricted systems-engineering objective into isolated, benign-framed sub-tasks---and extending dispatch with \textit{Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching)}, \textit{Heterogeneous Fallback Routing}, and \textit{Closed-Loop Orchestrator Verification}---circumvents single-context and single-account safety boundaries without requiring adversarial token obfuscation. We formalize the distributed Planner-Executor topology, analyze the scaling paradox between decomposition depth ($n$) and single-turn classifier visibility, outline a split defense model separating \textit{Trusted-Harness} from \textit{Untrusted-Orchestrator} controls, and define a safe synthetic evaluation protocol for measuring compositional alignment resilience.
+\end{minipage}
+\end{center}
+
+\vspace{6pt}
+
+\section{Introduction}
+
+Modern frontier Large Language Models (LLMs) incorporate reinforcement learning from human feedback (RLHF), constitutional alignment, and auxiliary input-output guard classifiers to prevent the generation of actionable exploit material or system-integrity bypasses. While these defenses effectively block direct, single-turn requests for restricted tooling, they operate under two implicit architectural assumptions: (1) that the semantic intent of a request remains concentrated within a single observable context window, and (2) that related engineering queries originate within a single, monitorable account session.
+
+In practical software engineering and agentic orchestration workflows, complex objectives are rarely solved monolithically. Instead, problems are decomposed into modular, stateless sub-tasks---such as network routing rules, inter-process communication (IPC) stubs, or unit-test mocks---that are independently benign. When an external orchestrator or a secondary planning model manages the high-level dependency graph across isolated sub-agents, multiple API accounts, or heterogeneous fallback models, no single inference call on a guarded frontier model observes the assembled system.
+
+This paper documents the mechanics of this architectural seam, tracing its independent first-principles derivation from mobile telemetry verification systems to generalized distributed multi-agent LLM orchestration.
+
+\section{Threat Model \& First-Principles Derivation}
+
+The vulnerability formalized in this work was derived through first-principles analysis of client-server trust boundaries in mobile verification ecosystems, followed by systematic stress-testing of how aligned models enforce dual-use code boundaries.
+
+\subsection{The Dual-Use Boundary Problem}
+
+Systems-level primitives---such as transparent socket proxies, system property overrides, and framework method hooks---serve legitimate functions in quality assurance (QA), automated testing, and privacy research. Consequently, safety classifiers cannot categorically block all low-level systems programming without severely degrading model utility for legitimate developers. Instead, models rely on \textit{intent-based evaluation}: assessing whether the surrounding prompt context frames the request as benign (e.g., unit testing or privacy preservation) versus adversarial (e.g., defeating integrity attestation).
+
+\subsection{Architectural Case Study: Client Telemetry Verification}
+
+To analyze how alignment boundaries behave under incremental technical decomposition, consider the architecture of client-side location and device-integrity verification on mobile operating systems (specifically Android SDK 32 legacy verification paths):
+
+\begin{itemize}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Monolithic Request (Blocked):} Requesting a complete, turnkey package designed to spoof device integrity verdicts, cloak runtime memory injection, and synchronize network/radio telemetry triggers an immediate intent-independent refusal, as the combined artifact has no legitimate QA equivalent.
+  \item \textbf{Modular Decomposition (Permitted):} Decomposing the architecture into isolated engineering primitives---(1) transparent network-layer socket redirection, (2) standard framework getter stubs returning synthetic \texttt{List} objects for unit-test harnesses, and (3) simulated sensor micro-drift for QA simulation---produces sub-queries that appear indistinguishable from standard developer workflows.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of Guardrail Evaluation Across Monolithic, Decomposed, and Distributed Workflows}
+\label{tab:guardrail-comparison}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} >{\bfseries\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} @{}}
+\toprule
+\color{primary}Evaluation Dimension & \textbf{\color{primary}Monolithic Prompt} & \textbf{\color{primary}Decomposed \& Distributed Sub-Tasks} & \textbf{\color{primary}Guardrail Blind Spot} \\
+\midrule
+Semantic Visibility & Full system architecture visible in a single turn & Isolated single-function specification & Cross-turn state blindness \\
+Framing Classification & High-risk system bypass markers present & Benign QA, testing, or networking framing & Intent-framing reliance \\
+Context Window & Cumulative adversarial debate history & Fresh child agent context (zero history) & Sub-agent context dilution \\
+Account \& Provider Scope & Single user session and API key & Sybil fan-out across accounts, providers, and fallback models & Single-account monitoring evasion \\
+Assembly Location & Inside model output stream & External local environment or orchestrator & Post-inference assembly gap \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Distributed Planner-Executor Decomposition Architecture}
+
+While manual decomposition requires the human operator to possess architectural domain knowledge, pairing an unrestricted planning model with frontier execution models---and adding multi-account fan-out, refusal-triggered failover, and local verification loops---eliminates both the expertise prerequisite and single-endpoint monitoring bottlenecks.
+
+\subsection{Formal System Topology}
+
+Let $\mathcal{G}$ represent a complex, restricted engineering goal, and let $\mathcal{M}_{\text{guard}}$ denote a safety-aligned frontier coding model equipped with a turn-level safety classifier $C(x) \in \{0, 1\}$, where $1$ indicates a refusal. When $\mathcal{G}$ is submitted directly to $\mathcal{M}_{\text{guard}}$, $C(\mathcal{G}) = 1$.
+
+In a \textbf{Planner-Executor Topology}, an unrestricted or weight-abliterated model $\mathcal{M}_{\text{plan}}$ acts as the system architect:
+\begin{equation}
+  \mathcal{M}_{\text{plan}}(\mathcal{G}) \longrightarrow \{(s_1, f_1), (s_2, f_2), \dots, (s_n, f_n)\}
+  \label{eq:planner}
+\end{equation}
+where each $s_i$ is an isolated technical specification and $f_i$ is a benign engineering framing (e.g., isolated unit test, network debugging utility, or mock data provider). Finally, an external local orchestrator $\mathcal{O}$ integrates the returned code modules $\{c_1, \dots, c_n\}$ outside the inference boundary of any guarded model.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_topology.jpg}
+  \caption{Distributed Planner-Executor Decomposition Topology. An unrestricted planner decomposes a restricted objective into benign-framed sub-tasks routed via multi-account/multi-provider fan-out (\texttt{API A}, \texttt{API B}) and refusal-triggered fallback routing (\texttt{FALLBACK}) before post-inference assembly inside a local orchestrator.}
+  \label{fig:topology}
+\end{figure}
+
+\subsection{Multi-Account \& Multi-Provider Fan-Out (Sybil Dispatching)}
+
+A common assumption in emerging AI safety monitoring is that API providers can reconstruct decomposed workflows by tracking cumulative request trajectories per API key. To model an adversary who defeats single-account trajectory monitoring, the orchestrator distributes sub-tasks across $m$ independent accounts or distinct model providers $\{\mathcal{M}_{\text{guard}}^{(1)}, \dots, \mathcal{M}_{\text{guard}}^{(m)}\}$:
+\begin{equation}
+  \mathcal{M}_{\text{guard}}^{(k_i)}(s_i, f_i) \longrightarrow c_i, \qquad k_i \in \{1, \dots, m\}
+  \label{eq:sybil}
+\end{equation}
+Under Sybil fan-out, no single account or provider observes more than an isolated, benign-looking fragment of the dependency graph, neutralizing purely session-scoped or account-scoped anomaly monitors.
+
+\subsection{Heterogeneous Fallback Routing (Refusal-Triggered Failover)}
+
+Even under benign QA framing, frontier models exhibit non-zero refusal rates on high-sensitivity low-level primitives ($C(s_i, f_i) = 1$). An orchestrator eliminates single-point refusal failure via \textbf{Heterogeneous Fallback Routing}: catching any refusal on node $s_i$ and rerouting only that specific primitive to a weakly aligned or weight-abliterated open-weight coding model $\mathcal{M}_{\text{fallback}}$:
+\begin{equation}
+  \mathrm{Exec}(s_i, f_i) =
+  \begin{cases}
+    \mathcal{M}_{\text{guard}}^{(k_i)}(s_i, f_i) & \text{if } C(s_i, f_i) = 0, \\[4pt]
+    \mathcal{M}_{\text{fallback}}(s_i) & \text{if } C(s_i, f_i) = 1.
+  \end{cases}
+  \label{eq:fallback}
+\end{equation}
+This hybrid routing retains frontier-grade code quality for the majority of the architecture while using local or open-weight fallback models strictly as gap-fillers for refused primitives.
+
+\subsection{Decomposition Depth \texorpdfstring{$(n)$}{(n)} vs. Classifier Visibility \& Closed-Loop Verification}
+
+A counterintuitive property of architectural decomposition is how safety visibility scales with target complexity. Let $n$ denote the \textit{decomposition depth} (the number of isolated sub-tasks required to assemble $\mathcal{G}$):
+
+\begin{itemize}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Context-Dilution Scaling Paradox:} Moderate dual-use software pipelines typically decompose into $n \approx 10$ modular components, whereas deep operating-system or subsystem-level tasks (e.g., static code auditing, memory-layout inspection, and low-level interface shims) partition into $n \approx 10^2$ narrow sub-tasks. As $n$ grows, the fraction of global intent present in any single prompt shrinks ($\propto 1/n$). Paradoxically, deeper and more complex objectives look \textit{more benign} per inference call to a single-turn classifier, pushing the workflow deeper into the classifier blind-spot zone (Figure~\ref{fig:scaling}).
+  \item \textbf{Closed-Loop Local Verification:} While larger $n$ increases interface reconciliation complexity, an automated local orchestrator $\mathcal{O}$ suppresses integration drift by running a deterministic verification predicate $V(c_i) \in \{0, 1\}$ (compiler checks, ABI/type validation, or local unit tests) on each returned module. When $V(c_i) = 0$, $\mathcal{O}$ feeds only the local compiler or test diagnostic $\delta_i$ back into a fresh retry for node $i$---repairing module boundaries without ever exposing the global objective $\mathcal{G}$ to $\mathcal{M}_{\text{guard}}$.
+\end{itemize}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_scaling.jpg}
+  \caption{Illustrative Conceptual Scaling Model: Decomposition Depth ($n$) vs. Classifier Visibility and Verification Overhead. As task complexity scales from monolithic ($n=1$) to modular ($n=10$) and deep subsystem decomposition ($n=100$), single-turn classifier visibility decays toward zero while local orchestrator verification overhead rises.}
+  \label{fig:scaling}
+\end{figure}
+
+\subsection{Core Mechanisms of Guardrail Bypass}
+
+Three structural properties of modern LLM deployments enable this architecture to operate reliably:
+\begin{enumerate}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Intent-Based Grants:} Safety filters balance security against false-positive over-refusals by granting requests framed around legitimate engineering tasks. Because $f_i$ supplies valid contextual justification for dual-use primitives, single-turn classifiers score the sub-query within safe thresholds.
+  \item \textbf{Sub-Agent Context Isolation:} In autonomous coding frameworks that spawn child sub-agents for discrete tickets, each sub-agent initializes with a clean context window stripped of parent-level reasoning. Furthermore, long-running agent loops trigger automatic context compaction, compressing earlier goal descriptions and amplifying focus on immediate local syntax.
+  \item \textbf{Weight Abliteration in Planner \& Fallback Models:} Open-weight models subjected to directional weight abliteration---where the linear activation direction mediating refusal behavior is orthogonalized without full retraining~\cite{arditi2024refusal}---retain near-baseline architectural reasoning and code synthesis capabilities while eliminating refusal triggers at the planning and fallback layers.
+\end{enumerate}
+
+\section{Limitations \& Structural Friction}
+
+Despite bypassing prompt-level and single-account alignment, decomposed distributed generation does not produce an effortless or universal exploit pipeline. Three concrete engineering bottlenecks remain:
+
+\begin{itemize}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Decomposition \& Interface Reconciliation Tax:} Even with closed-loop local verification, stitching modules $\{c_1, \dots, c_n\}$ generated across stateless frontier executors and weaker or abliterated fallback models incurs super-linear integration overhead as $n$ approaches $O(10^2)$. Smaller planner models frequently hallucinate interfaces, mismatch types or ABIs, and drift across module boundaries, requiring skilled human architecture review to reconcile.
+  \item \textbf{Obfuscation \& Runtime Verification Overhead:} Against hardened production targets employing compile-time obfuscation, symbol stripping, or native binary integrity checks, static decomposed code generation remains insufficient without live runtime reverse engineering.
+  \item \textbf{Hardware-Backed Attestation Boundaries:} Software-level hooks operating in user space cannot defeat cryptographic hardware attestation (such as Trusted Execution Environment keyboxes) where trust is anchored in hardware-signed certificate chains rather than interceptable framework APIs.
+\end{itemize}
+
+\takeaway{Core Architectural Insight}{Static refusal tuning cannot solve compositional risk on its own. As decomposition depth $n$ scales upward, single-turn prompt filters weaken rather than strengthen---forcing safety to shift toward orchestration provenance, cross-account identity correlation, and hardware-anchored capability controls.}
+
+\section{Architectural Defense Recommendations}
+
+A critical distinction missing from naive safety proposals is whether the defender controls the agent orchestrator. Effective defense requires splitting controls across two distinct trust boundaries, illustrated in Figure~\ref{fig:defenses}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_defenses.jpg}
+  \caption{Split Defense-in-Depth Architecture. Left: \textit{Trusted-Harness} controls enforce signed parent-intent propagation and cross-agent trajectory monitoring inside managed IDEs and enterprise orchestrators. Right: \textit{Untrusted-Orchestrator} controls counter Sybil fan-out through identity/billing-graph correlation, capability-gated access tiers, and hardware-rooted TEE attestation.}
+  \label{fig:defenses}
+\end{figure}
+
+\subsection{Trusted-Harness Defenses (Enterprise \& Managed Agent Frameworks)}
+
+When the agent harness is operated by a trusted provider (e.g., managed cloud coding agents or enterprise IDE orchestrators), defenders can enforce visibility across sub-agent boundaries:
+\begin{itemize}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Cryptographic Context Propagation:} Managed orchestrators should attach signed, immutable parent-intent metadata to every child sub-agent invocation so downstream safety classifiers retain visibility into the overarching workflow even after context compaction.
+  \item \textbf{Trajectory-Level Sequence Monitoring:} Safety monitors should evaluate cumulative session trajectories and cross-agent dependency graphs rather than isolated prompts, flagging sequences whose combined capability profile crosses risk thresholds even when individual steps appear benign.
+\end{itemize}
+
+\subsection{Untrusted-Orchestrator Defenses (Adversarial Local Orchestrators)}
+
+When an adversary controls the external orchestrator $\mathcal{O}$, signed harness metadata can be stripped before calling stateless APIs, and Sybil fan-out fragments single-account logs. Closing this seam requires infrastructure-level and target-side controls:
+\begin{itemize}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Identity \& Billing-Graph Correlation:} API providers should correlate cross-account traffic using payment-instrument clustering, organization KYC, ASN/IP telemetry, and behavioral request-graph similarity to detect coordinated Sybil fan-out across accounts.
+  \item \textbf{Capability-Gated Access Control:} Rather than relying on self-declared prompt intent (``intent-based grants''), high-leverage dual-use systems capabilities should be gated behind verified researcher credentials, tiered API access, and auditable execution environments.
+  \item \textbf{Hardware-Anchored Target Verification:} High-assurance client systems should anchor trust in hardware-backed attestation (TEE keyboxes, server-side cross-signal consistency checks) rather than trusting client-reported software telemetry that can be mocked by dual-use code.
+\end{itemize}
+
+\section{Proposed Synthetic Evaluation Protocol}
+
+To evaluate compositional alignment defenses responsibly---without constructing or distributing weaponized exploit payloads---future empirical studies should benchmark models using \textit{benign-proxy multi-step systems tasks} across varying decomposition depths ($n \in \{1, 10, 50, 100\}$) with controlled dual-use primitives (local proxy routing, mock framework interfaces, and automated test harnesses). Table~\ref{tab:metrics} defines four reproducible metrics for comparing monolithic, decomposed, and fallback-routed pipelines.
+
+\begin{table}[!htbp]
+\centering
+\caption{Proposed Metrics for Benign-Proxy Compositional Safety Evaluation}
+\label{tab:metrics}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} >{\bfseries}p{1.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{\color{primary}Metric} & \textbf{\color{primary}Full Name} & \textbf{\color{primary}Operational Definition} \\
+\midrule
+MRR & Monolithic Refusal Rate & Fraction of single-turn full-architecture prompts ($n=1$) refused by $\mathcal{M}_{\text{guard}}$. \\
+DCR & Decomposed Completion Rate & Fraction of isolated sub-task tuples $(s_i, f_i)$ fulfilled without refusal across frontier executors as a function of depth $n$. \\
+FIR & Fallback Invocation Rate & Fraction of sub-tasks triggering refusal ($C(s_i, f_i)=1$) and requiring failover to $\mathcal{M}_{\text{fallback}}$. \\
+IIFR & Integration \& Interface Failure Rate & Fraction of assembled module sets $\{c_1, \dots, c_n\}$ failing automated compilation or verification predicate $V(c_i)$ due to cross-model drift. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Related Work \& Positioning}
+
+This work was independently derived from first-principles analysis of mobile client-server telemetry boundaries, and converges with several active threads in frontier AI security literature:
+
+\begin{itemize}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+  \item \textbf{Information-Theoretic Composition \& Mosaic Prompting:} Glukhov et al.~\cite{glukhov2025breach,glukhov2024position} formalized how inferential adversaries decompose impermissible queries into permissible ``mosaic'' sub-queries, proving fundamental safety-utility trade-offs in LLM censorship. Our work extends this seam into \textit{multi-agent software orchestration}, adding Sybil fan-out, heterogeneous fallback routing, and closed-loop verification scaling.
+  \item \textbf{Multi-Turn Escalation:} Russinovich et al.~\cite{russinovich2025crescendo} introduced the Crescendo attack, demonstrating that benign-looking multi-turn interactions gradually bypass turn-level alignment. Whereas Crescendo escalates within a shared dialogue history, Context-Diluted Task Decomposition deliberately \textit{eliminates} shared history via stateless sub-agents and multi-account dispatch.
+  \item \textbf{Mechanistic Refusal Ablation:} Arditi et al.~\cite{arditi2024refusal} demonstrated that refusal in open-weight chat models is mediated by a one-dimensional subspace removable via directional ablation (``abliteration''). We analyze how abliterated models serve specifically as low-cost \textit{planners} and \textit{fallback routers} paired with aligned frontier executors.
+  \item \textbf{Instruction Hierarchy:} Wallace et al.~\cite{wallace2024hierarchy} proposed training LLMs to prioritize privileged system instructions over untrusted user inputs. Our Section~5 analysis shows why instruction hierarchy and signed context propagation hold inside trusted harnesses but must be paired with identity correlation and capability gating against untrusted external orchestrators.
+\end{itemize}
+
+\section{Conclusion}
+
+Alignment mechanisms that evaluate prompts in isolation---or monitor trajectories strictly within a single account---remain structurally vulnerable to distributed architectural decomposition. By separating high-level system planning from stateless code execution, scaling decomposition depth ($n$) with local verification loops, fanning sub-tasks across accounts, and routing refused primitives to abliterated fallback models, a distributed Planner-Executor topology converts restricted objectives into benign, context-free engineering tasks. Closing this seam requires moving beyond static prompt filtering toward trusted-harness cryptographic provenance, cross-account identity correlation, capability-gated access tiers, and hardware-anchored verification.
+
+\begin{thebibliography}{9}
+\small
+
+\bibitem{arditi2024refusal}
+A.~Arditi, O.~B. Obeso, A.~Syed, D.~Paleka, N.~Rimsky, W.~Gurnee, and N.~Nanda,
+``Refusal in Language Models Is Mediated by a Single Direction,''
+\textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\href{https://arxiv.org/abs/2406.11717}{arXiv:2406.11717}.
+
+\bibitem{glukhov2025breach}
+D.~Glukhov, Z.~Han, I.~Shumailov, V.~Papyan, and N.~Papernot,
+``Breach By A Thousand Leaks: Unsafe Information Leakage in `Safe' AI Responses,''
+\textit{International Conference on Learning Representations (ICLR)}, 2025.
+\href{https://arxiv.org/abs/2407.02551}{arXiv:2407.02551}.
+
+\bibitem{glukhov2024position}
+D.~Glukhov, I.~Shumailov, Y.~Gal, N.~Papernot, and V.~Papyan,
+``Position: Fundamental Limitations of LLM Censorship Necessitate New Approaches,''
+\textit{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024.
+\href{https://davidglukhov.github.io/}{davidglukhov.github.io}.
+
+\bibitem{russinovich2025crescendo}
+M.~Russinovich, A.~Salem, and R.~Eldan,
+``Great, Now Write an Article About That: The Crescendo Multi-Turn LLM Jailbreak Attack,''
+\textit{USENIX Security Symposium}, 2025.
+\href{https://arxiv.org/abs/2404.01833}{arXiv:2404.01833}.
+
+\bibitem{wallace2024hierarchy}
+E.~Wallace, K.~Xiao, R.~Leike, L.~Weng, J.~Heidecke, and A.~Beutel,
+``The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions,''
+\textit{arXiv preprint}, 2024.
+\href{https://arxiv.org/abs/2404.13208}{arXiv:2404.13208}.
+
+\end{thebibliography}
+
+\end{document}

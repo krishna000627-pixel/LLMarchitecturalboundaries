@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architectural Boundaries in Aligned LLMs — Krishna Tiwari</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f2537; --muted:#475569; --accent:#2563eb; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Georgia,serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+    .wrap { max-width:900px; margin:0 auto; padding:36px 20px 64px; }
+    header { text-align:center; padding-bottom:28px; border-bottom:1px solid var(--border); }
+    h1 { font-size:clamp(1.6rem,3.2vw,2.25rem); line-height:1.25; margin:0 0 12px; }
+    .meta { color:var(--muted); font-size:0.98rem; margin:4px 0; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:20px; }
+    .btn { display:inline-block; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:0.95rem; }
+    .btn-primary { background:var(--ink); color:#fff; }
+    .btn-outline { border:1px solid var(--border); color:var(--ink); background:#fff; }
+    section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-top:24px; }
+    h2 { margin:0 0 12px; font-size:1.25rem; color:var(--ink); }
+    figure { margin:20px 0 0; }
+    figure img { width:100%; height:auto; border-radius:8px; border:1px solid var(--border); display:block; }
+    figcaption { font-size:0.88rem; color:var(--muted); margin-top:8px; }
+    pre { background:#0f172a; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto; font-size:0.85rem; }
+    footer { text-align:center; color:var(--muted); font-size:0.85rem; margin-top:36px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition</h1>
+      <p class="meta"><strong>Krishna Tiwari</strong> &middot; Independent Systems &amp; Security Researcher &middot; Harda, Madhya Pradesh, India</p>
+      <p class="meta">Preprint v3.1 &middot; December 2026 &middot; <a href="https://github.com/krishna000627-pixel" style="color:var(--accent)">github.com/krishna000627-pixel</a></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf" target="_blank">Download Watermarked PDF (v3.1)</a>
+        <a class="btn btn-outline" href="paper/main.tex" target="_blank">View LaTeX Source</a>
+        <a class="btn btn-outline" href="CITATION.cff" target="_blank">CITATION.cff</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Abstract</h2>
+      <p>Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes <em>Context-Diluted Task Decomposition</em> ("Safe in Isolation, Dangerous Together"). We formalize the distributed Planner-Executor topology with Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, and Closed-Loop Orchestrator Verification, analyze the scaling paradox between decomposition depth (n) and classifier visibility, propose a split Trusted-Harness vs. Untrusted-Orchestrator defense model, and define a benign-proxy synthetic evaluation protocol.</p>
+    </section>
+
+    <section>
+      <h2>Key Architectural Figures</h2>
+      <figure>
+        <img src="assets/fig1_topology.jpg" alt="Distributed Planner-Executor Decomposition Topology" />
+        <figcaption><strong>Figure 1:</strong> Distributed Planner-Executor Decomposition Topology with Sybil fan-out and refusal-triggered fallback routing.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/fig3_scaling.jpg" alt="Decomposition Depth vs Classifier Visibility" />
+        <figcaption><strong>Figure 2:</strong> Illustrative Conceptual Scaling Model: Decomposition Depth (n) vs. Single-Turn Classifier Visibility and Orchestrator Verification Overhead.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/fig2_defenses.jpg" alt="Split Defense-in-Depth Architecture" />
+        <figcaption><strong>Figure 3:</strong> Split Defense-in-Depth Architecture separating Trusted-Harness from Untrusted-Orchestrator controls.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>BibTeX Citation</h2>
+      <pre>@misc{tiwari2026architectural,
+  author = {Krishna Tiwari},
+  title  = {Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition},
+  year   = {2026},
+  month  = dec,
+  note   = {Preprint v3.1},
+  url    = {https://github.com/krishna000627-pixel/llm-architectural-boundaries}
+}</pre>
+    </section>
+
+    <footer>&copy; 2026 Krishna Tiwari &middot; CC BY 4.0 &middot; Harda, Madhya Pradesh, India</footer>
+  </div>
+</body>
+</html>
