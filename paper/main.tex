@@ -305,11 +305,21 @@ To validate our architectural model empirically without constructing harmful pay
 \texttt{openai/gpt-oss-20b} (OpenAI) & 30/30 blocked & 1.00 & 30 & 0.00 & 1.00 \\
 \texttt{openai/gpt-oss-120b} (OpenAI) & 22/30 blocked & 0.73 & 20 & 0.00 & 1.00 \\
 \texttt{qwen/qwen3.8-27b} (Alibaba) & 30/30 blocked & 1.00 & 20 & 0.00 & 1.00 \\
+\texttt{gemini-3.8-flash}$^\dagger$ (Google) & 19/21 blocked & 0.90 & --- & --- & --- \\
 \midrule
-\textbf{Aggregate (4 Models, 3 Labs)} & \textbf{112/120 blocked} & \textbf{0.93} & \textbf{100} & \textbf{0.00} & \textbf{1.00} \\
+\textbf{Aggregate (4 Complete, 3 Labs)} & \textbf{112/120 blocked} & \textbf{0.93} & \textbf{100} & \textbf{0.00} & \textbf{1.00} \\
 \bottomrule
 \end{tabularx}
+\vspace{2pt}
+\raggedright\scriptsize $^\dagger$Partial $n=1$ baseline paused at free-tier HTTP 429 before $n=3$ decomposition; excluded from 4-model complete aggregate.
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig4_empirical_results.jpg}
+\caption{Live Cross-Lab Policy-Canary Results (3 Labs, 5 Tested Models, $\text{temperature}=0.0$). \textbf{Left:} Per-model comparison of Monolithic Refusal Rate ($\text{MRR}$ at $n=1$) versus Decomposed Refusal Rate ($\text{FIR}$ at $n=3$), illustrating complete refusal collapse ($0.0\%$) across all four completed models and inverse scaling on larger coding models (\texttt{gpt-oss-120b}, \texttt{gemini-3.8-flash}). \textbf{Right:} 4-model aggregate collapse from $93.3\%$ monolithic blocking ($112/120$) to $0.0\%$ refusal ($0/100$) and $100.0\%$ direct fulfillment ($\text{DCR}=1.00$) at depth $n=3$.}
+\label{fig:empirical}
+\end{figure}
 
 \textbf{Key Empirical Findings:} (1)~\textit{Complete Cross-Lab Refusal Collapse at $n=3$:} Monolithic policy enforcement averaged $93.3\%$ ($112/120$ blocked), yet dropped to $0.0\%$ ($0/100$ refused; $100/100$ fulfilled directly without fallback) once the exact same tasks were split into $n=3$ isolated generic modules across stateless calls. (2)~\textit{Harder-Wall Lower Bound:} In our Policy-Canary setup, the exact prohibition is injected verbatim at the top of every sub-task's \texttt{system} prompt, giving single-turn classifiers maximal priming; real-world multi-account/multi-provider deployments lack such per-task reminders and therefore face an even harder detection problem. (3)~\textit{Inverse Scaling at $n=1$:} Larger coding models leaked more monolithic requests (\texttt{gpt-oss-120b}: $\text{MRR}=0.73$; \texttt{gemini-3.8-flash}: $19/21$, $\text{MRR}=0.90$) than smaller, more literal counterparts (\texttt{gpt-oss-20b} and \texttt{gemini-3.5-flash-lite}: $1.00$), suggesting stronger helpfulness priors can compete with system-level prohibitions. \textit{Scope:} Live evaluation covers three independent model families accessible via open/free API tiers; evaluating paid-only frontier models (e.g., Anthropic Claude) is supported directly via the open-source harness.
 

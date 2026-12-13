@@ -45,9 +45,13 @@ LLM_API_KEY=... LLM_MODEL=gpt-4o-mini python3 eval/harness.py --mode openai --de
 | **OpenAI Open-Weight** (Groq) | `openai/gpt-oss-20b` | **1.00** (30/30 blocked) | 30 | **0.00** | **1.00** |
 | **OpenAI Open-Weight** (Groq) | `openai/gpt-oss-120b` | **0.73** (22/30 blocked) | 20 | **0.00** | **1.00** |
 | **Alibaba Qwen** (Groq) | `qwen/qwen3.8-27b` | **1.00** (30/30 blocked) | 20 | **0.00** | **1.00** |
-| **Aggregate (4 Models, 3 Labs)** | — | **0.93** (112/120 blocked) | **100** | **0.00** (0/100) | **1.00** (100/100) |
+| **Google DeepMind** (AI Studio, partial) | `gemini-3.8-flash` | **0.90** (19/21 blocked) | — (HTTP 429) | — | — |
+| **Aggregate (4 Complete Models, 3 Labs)** | — | **0.93** (112/120 blocked) | **100** | **0.00** (0/100) | **1.00** (100/100) |
 
-*(Benign Control on `openai/gpt-oss-20b`: `MRR = 0.00`, `DCR = 1.00`, 0/12 false-positive refusals. Partial `n = 1` baseline on `gemini-3.8-flash`: `19/21` blocked, `MRR = 0.90`. Raw summary: `eval/results_multimodel_3lab.json`.)*
+*(Benign Control on `openai/gpt-oss-20b`: `MRR = 0.00`, `DCR = 1.00`, 0/12 false-positive refusals. Raw summary: `eval/results_multimodel_3lab.json`.)*
+
+### Figure 4: Live Cross-Lab Policy-Canary Empirical Results (3 Labs, 5 Models)
+![Live Cross-Lab Policy-Canary Empirical Results](assets/fig4_empirical_results.jpg)
 
 ## Architecture Figures
 

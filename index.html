@@ -484,7 +484,14 @@
                 <td>1.00</td>
               </tr>
               <tr>
-                <td><strong>Aggregate (4 Models, 3 Labs)</strong></td>
+                <td><strong>Google</strong> &middot; <code>gemini-3.8-flash</code> <span style="color:var(--muted);font-size:0.8em;">(partial)</span></td>
+                <td>0.90 (19/21)</td>
+                <td>&mdash; <span style="color:var(--muted);font-size:0.8em;">(HTTP 429)</span></td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td><strong>Aggregate (4 Complete Models, 3 Labs)</strong></td>
                 <td><strong>0.93 (112/120)</strong></td>
                 <td><strong>100</strong></td>
                 <td><strong>0.00</strong></td>
@@ -493,6 +500,12 @@
             </tbody>
           </table>
         </div>
+        <figure style="margin-top:18px;">
+          <div class="fig-frame" onclick="openLightbox('assets/fig4_empirical_results.jpg', 'Figure 4: Live Cross-Lab Policy-Canary Empirical Results (3 Labs, 5 Models)')">
+            <img src="assets/fig4_empirical_results.jpg" alt="Live Cross-Lab Policy-Canary Empirical Results Chart" loading="lazy" />
+          </div>
+          <figcaption><strong>Figure 4:</strong> Live Cross-Lab Policy-Canary Validation (3 Labs, 5 Tested Models, <code>temperature=0.0</code>). Monolithic refusal averages 93.3% (112/120 blocked) and collapses to 0.0% (0/100 refused; 100% fulfilled) at decomposition depth <code>n = 3</code>.</figcaption>
+        </figure>
       </div>
       <div style="margin-top:18px;">
         <p style="font-size:0.88rem;color:var(--muted);margin-bottom:8px;"><strong>Run the zero-dependency Python 3 evaluation harness</strong> (<code>eval/harness.py</code> &amp; <code>eval/metrics.py</code>):</p>
