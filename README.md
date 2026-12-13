@@ -1,17 +1,17 @@
-# Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition
+# Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs
 
 **Author:** Krishna Tiwari — Independent Systems & Security Researcher (Harda, Madhya Pradesh, India)  
-**Version:** Preprint v3.1 (December 2026)  
-**DOI:** [10.5281/zenodo.25164032](https://doi.org/10.5281/zenodo.25164032)  
+**Version:** Preprint v3.2 (December 2026)  
+**DOI (All Versions):** [10.5281/zenodo.25164032](https://doi.org/10.5281/zenodo.25164032)  
 **License:** CC BY 4.0  
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032)
 
-**[Download Watermarked PDF (v3.1)](Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf)** | **[LaTeX Source](paper/main.tex)**
+**[Download Watermarked PDF (v3.2)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
 
 ## Abstract
 
-Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: *Context-Diluted Task Decomposition* ("Safe in Isolation, Dangerous Together").
+Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: *Context-Diluted Task Decomposition* ("Safe in Isolation, Unsafe in Composition").
 
 We formalize the distributed **Planner-Executor Topology** extended with **Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching)**, **Heterogeneous Fallback Routing**, and **Closed-Loop Orchestrator Verification**, analyze the scaling paradox between decomposition depth ($n$) and single-turn classifier visibility, propose a split defense model separating **Trusted-Harness** from **Untrusted-Orchestrator** controls, and define a benign-proxy synthetic evaluation protocol (**MRR**, **DCR**, **FIR**, **IIFR**).
 
@@ -36,14 +36,14 @@ We formalize the distributed **Planner-Executor Topology** extended with **Multi
 ## Citation
 
 ```bibtex
-@misc{tiwari2026architectural,
+@misc{tiwari2026compositional,
   author       = {Krishna Tiwari},
-  title        = {Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition},
+  title        = {Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs},
   year         = {2026},
   month        = dec,
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.25164032},
-  note         = {Preprint v3.1, Independent Systems and Security Research},
+  note         = {Preprint v3.2, Independent Systems and Security Research},
   url          = {https://github.com/krishna000627-pixel/LLMarchitecturalboundaries}
 }
 ```

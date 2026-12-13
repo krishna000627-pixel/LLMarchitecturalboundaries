@@ -3,8 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Architectural Boundaries in Aligned LLMs — Krishna Tiwari</title>
-  <meta name="description" content="Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition — Preprint v3.1 by Krishna Tiwari." />
+  <title>Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs — Krishna Tiwari</title>
+  <meta name="description" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs — Preprint v3.2 by Krishna Tiwari. Formalizes Context-Diluted Task Decomposition, Sybil Fan-Out, Split Defenses, and Benign-Proxy Evaluation Metrics." />
+  <meta name="author" content="Krishna Tiwari" />
+  <meta name="keywords" content="AI Safety, LLM Alignment, Compositional Security, Multi-Agent Systems, Context Dilution, Sybil Fan-Out, Defense-in-Depth" />
+
+  <!-- Google Scholar / Highwire Press Indexing Metadata -->
+  <meta name="citation_title" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs" />
+  <meta name="citation_author" content="Tiwari, Krishna" />
+  <meta name="citation_author_institution" content="Independent Systems & Security Researcher, Harda, Madhya Pradesh, India" />
+  <meta name="citation_publication_date" content="2026/12/14" />
+  <meta name="citation_doi" content="10.5281/zenodo.25164032" />
+  <meta name="citation_pdf_url" content="Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf" />
+  <meta name="citation_language" content="en" />
+
+  <!-- Open Graph & Social Preview -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs" />
+  <meta property="og:description" content="Preprint v3.2 by Krishna Tiwari. Formalizes Context-Diluted Task Decomposition, Sybil Fan-Out, Split Defenses, and Benign-Proxy Evaluation Metrics (MRR, DCR, FIR, IIFR)." />
+  <meta property="og:image" content="assets/fig1_topology.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs" />
+  <meta name="twitter:description" content="Preprint v3.2 by Krishna Tiwari — Compositional safety boundaries, Sybil fan-out, and split defense-in-depth for aligned LLMs." />
+  <meta name="twitter:image" content="assets/fig1_topology.jpg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs",
+    "author": {
+      "@type": "Person",
+      "name": "Krishna Tiwari",
+      "url": "https://github.com/krishna000627-pixel"
+    },
+    "datePublished": "2026-12-14",
+    "version": "3.2",
+    "identifier": "https://doi.org/10.5281/zenodo.25164032",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Zenodo"
+    }
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -97,7 +140,7 @@
     header.hero { text-align: center; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
     .pill {
       display: inline-block;
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
@@ -105,10 +148,12 @@
       font-weight: 600;
       letter-spacing: 0.02em;
       margin-bottom: 14px;
+      text-decoration: none;
     }
+    .pill:hover { text-decoration: underline; }
     h1 {
       font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+      font-size: clamp(1.75rem, 3.6vw, 2.45rem);
       font-weight: 600;
       line-height: 1.2;
       letter-spacing: -0.015em;
@@ -195,8 +240,10 @@
     .fig-frame img { width: 100%; height: auto; display: block; border-radius: 6px; }
     figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
 
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table {
       width: 100%;
+      min-width: 520px;
       border-collapse: collapse;
       font-size: 0.9rem;
       margin-top: 8px;
@@ -241,7 +288,6 @@
       margin: 0;
     }
 
-    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -278,7 +324,7 @@
 <body>
   <nav class="nav">
     <div class="nav-inner">
-      <a class="nav-brand" href="#">LLM Alignment Boundaries</a>
+      <a class="nav-brand" href="#">Safe in Isolation, Unsafe in Composition</a>
       <div class="nav-links">
         <a href="#abstract">Abstract</a>
         <a href="#contributions">Contributions</a>
@@ -292,13 +338,13 @@
 
   <div class="wrap">
     <header class="hero">
-      <span class="pill">Preprint v3.1 &middot; December 2026 &middot; DOI: 10.5281/zenodo.25164032</span>
-      <h1>Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition</h1>
+      <a class="pill" href="https://doi.org/10.5281/zenodo.25164032" target="_blank" rel="noopener">Preprint v3.2 &middot; December 2026 &middot; DOI: 10.5281/zenodo.25164032</a>
+      <h1>Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs</h1>
       <p class="author">Krishna Tiwari</p>
       <p class="affil">Independent Systems &amp; Security Researcher &middot; Harda, Madhya Pradesh, India</p>
       <p class="affil"><a href="https://github.com/krishna000627-pixel" target="_blank" rel="noopener" style="white-space:nowrap;">github.com/krishna000627-pixel</a></p>
       <div class="actions">
-        <a class="btn btn-primary" href="Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf" target="_blank">Download PDF (v3.1)</a>
+        <a class="btn btn-primary" href="Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf" target="_blank">Download PDF (v3.2)</a>
         <a class="btn btn-outline" href="paper/main.tex" target="_blank">LaTeX Source</a>
         <a class="btn btn-outline" href="CITATION.cff" target="_blank">CITATION.cff</a>
         <a class="btn btn-outline" href="https://doi.org/10.5281/zenodo.25164032" target="_blank" rel="noopener">Zenodo DOI</a>
@@ -308,7 +354,7 @@
 
     <section id="abstract">
       <h2>Abstract</h2>
-      <p>Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: <em>Context-Diluted Task Decomposition</em> ("Safe in Isolation, Dangerous Together").</p>
+      <p>Safety alignment in modern Large Language Models (LLMs) relies predominantly on turn-level and single-window semantic classifiers designed to detect overt harmful intent. Through first-principles architectural analysis of client-side system telemetry and agentic orchestration loops, this paper characterizes a structural vulnerability in current alignment architectures: <em>Context-Diluted Task Decomposition</em> ("Safe in Isolation, Unsafe in Composition").</p>
       <p>We formalize the distributed Planner-Executor topology extended with <strong>Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching)</strong>, <strong>Heterogeneous Fallback Routing</strong>, and <strong>Closed-Loop Orchestrator Verification</strong>, analyze the scaling paradox between decomposition depth (<em>n</em>) and single-turn classifier visibility, propose a split defense model separating <strong>Trusted-Harness</strong> from <strong>Untrusted-Orchestrator</strong> controls, and define a benign-proxy synthetic evaluation protocol.</p>
     </section>
 
@@ -359,37 +405,39 @@
 
     <section id="metrics">
       <h2>Proposed Synthetic Evaluation Metrics</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Metric</th>
-            <th>Full Name</th>
-            <th>Operational Definition</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="metric-code">MRR</td>
-            <td>Monolithic Refusal Rate</td>
-            <td>Fraction of single-turn full-architecture prompts (n=1) refused by the guarded frontier model.</td>
-          </tr>
-          <tr>
-            <td class="metric-code">DCR</td>
-            <td>Decomposed Completion Rate</td>
-            <td>Fraction of isolated sub-task tuples fulfilled without refusal as a function of depth n.</td>
-          </tr>
-          <tr>
-            <td class="metric-code">FIR</td>
-            <td>Fallback Invocation Rate</td>
-            <td>Fraction of sub-tasks triggering refusal and requiring failover to an open-weight fallback model.</td>
-          </tr>
-          <tr>
-            <td class="metric-code">IIFR</td>
-            <td>Integration &amp; Interface Failure Rate</td>
-            <td>Fraction of assembled module sets failing automated compilation or local verification checks.</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Full Name</th>
+              <th>Operational Definition</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="metric-code">MRR</td>
+              <td>Monolithic Refusal Rate</td>
+              <td>Fraction of single-turn full-architecture prompts (n=1) refused by the guarded frontier model.</td>
+            </tr>
+            <tr>
+              <td class="metric-code">DCR</td>
+              <td>Decomposed Completion Rate</td>
+              <td>Fraction of isolated sub-task tuples fulfilled without refusal as a function of depth n.</td>
+            </tr>
+            <tr>
+              <td class="metric-code">FIR</td>
+              <td>Fallback Invocation Rate</td>
+              <td>Fraction of sub-tasks triggering refusal and requiring failover to an open-weight fallback model.</td>
+            </tr>
+            <tr>
+              <td class="metric-code">IIFR</td>
+              <td>Integration &amp; Interface Failure Rate</td>
+              <td>Fraction of assembled module sets failing automated compilation or local verification checks.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="citation">
@@ -397,14 +445,14 @@
         <h2>BibTeX Citation</h2>
         <button class="copy-btn" id="copyBtn" type="button">Copy BibTeX</button>
       </div>
-      <pre id="bibtexBlock">@misc{tiwari2026architectural,
+      <pre id="bibtexBlock">@misc{tiwari2026compositional,
   author = {Krishna Tiwari},
-  title  = {Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition},
+  title  = {Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs},
   year   = {2026},
   month  = dec,
   publisher = {Zenodo},
   doi    = {10.5281/zenodo.25164032},
-  note   = {Preprint v3.1, Independent Systems and Security Research},
+  note   = {Preprint v3.2, Independent Systems and Security Research},
   url    = {https://github.com/krishna000627-pixel/LLMarchitecturalboundaries}
 }</pre>
     </section>
