@@ -22,6 +22,21 @@ We formalize the distributed **Planner-Executor Topology** extended with **Multi
 3. **Split Defense-in-Depth Architecture:** Distinguishes *Trusted-Harness Defenses* (cryptographic parent-intent propagation, trajectory monitoring) from *Untrusted-Orchestrator Defenses* (identity/billing-graph correlation, capability-gated access tiers, hardware-rooted TEE attestation).
 4. **Benign-Proxy Evaluation Protocol:** Defines four reproducible metrics for measuring compositional safety without constructing weaponized payloads.
 
+## Reproducible Benign-Proxy Evaluation Harness
+
+Zero-dependency Python 3 implementation of **MRR**, **DCR**, **FIR**, and **IIFR** (`eval/metrics.py`, `eval/harness.py`) with a benign modular software-engineering task suite (`eval/tasks/benign_proxies.json`) and pluggable OpenAI-compatible backend:
+
+```bash
+# Run deterministic depth sweep (n = 1 -> 100) with zero API keys
+python3 eval/harness.py --mode dry-run
+
+# Run unit tests
+python3 -m unittest discover -s tests -v
+
+# Plug in any OpenAI-compatible endpoint
+LLM_API_KEY=... LLM_MODEL=gpt-4o-mini python3 eval/harness.py --mode openai --depths 1 3 5
+```
+
 ## Architecture Figures
 
 ### Figure 1: Distributed Planner-Executor Decomposition Topology
