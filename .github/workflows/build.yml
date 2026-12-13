@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag for Zenodo DOI (e.g. v3.1)'
+        description: 'Release tag (e.g. v3.1.1)'
         required: false
-        default: 'v3.1'
+        default: ''
 
 permissions:
   contents: write
@@ -27,6 +27,73 @@ jobs:
 
       - name: Copy compiled PDF
         run: cp paper/main.pdf Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf
+
+      - name: Publish standalone PDF to Zenodo
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          RECORD_ID: '25164033'
+          RELEASE_TAG: ${{ inputs.tag || format('v3.1.{0}', github.run_number) }}
+          PDF_NAME: 'Architectural_Boundaries_Aligned_LLMs_v3.1_Watermarked.pdf'
+        run: |
+          python3 - << 'PYEOF'
+          import os, json, datetime, urllib.request, urllib.error
+
+          token = os.environ["ZENODO_TOKEN"].strip()
+          record_id = os.environ["RECORD_ID"]
+          tag = os.environ["RELEASE_TAG"]
+          pdf_name = os.environ["PDF_NAME"]
+          headers = {"Authorization": f"Bearer {token}"}
+
+          def req(url, method="GET", data=None, ctype=None):
+              h = dict(headers)
+              if ctype:
+                  h["Content-Type"] = ctype
+              r = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  with urllib.request.urlopen(r) as resp:
+                      body = resp.read()
+                      return resp.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as e:
+                  err = e.read().decode("utf-8", errors="replace")
+                  raise RuntimeError(f"Zenodo API {method} {url} failed ({e.code}): {err}")
+
+          # 1. Create a new version draft from the existing record
+          _, nv = req(f"https://zenodo.org/api/deposit/depositions/{record_id}/actions/newversion", method="POST")
+          draft_url = nv["links"]["latest_draft"]
+          _, draft = req(draft_url, method="GET")
+          draft_id = draft["id"]
+          bucket_url = draft["links"]["bucket"]
+          print(f"Created Zenodo draft {draft_id}")
+
+          # 2. Remove carried-over repo zip files so standalone PDF previews cleanly
+          for f in draft.get("files", []):
+              req(f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{f['id']}", method="DELETE")
+
+          # 3. Upload standalone compiled PDF to draft bucket
+          with open(pdf_name, "rb") as fp:
+              pdf_bytes = fp.read()
+          req(f"{bucket_url}/{pdf_name}", method="PUT", data=pdf_bytes, ctype="application/octet-stream")
+          print(f"Uploaded {pdf_name} ({len(pdf_bytes)} bytes)")
+
+          # 4. Update metadata (publication date & version required on new versions)
+          meta = draft.get("metadata", {})
+          meta.update({
+              "title": "Architectural Boundaries in Aligned Large Language Models: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition",
+              "upload_type": "publication",
+              "publication_type": "preprint",
+              "publication_date": datetime.date.today().isoformat(),
+              "version": tag,
+              "creators": [{"name": "Tiwari, Krishna", "affiliation": "Independent Systems & Security Researcher, Harda, Madhya Pradesh, India"}],
+              "description": "Defensive architectural preprint formalizing Context-Diluted Task Decomposition, Multi-Account/Multi-Provider Fan-Out (Sybil Dispatching), Heterogeneous Fallback Routing, Decomposition-Depth Scaling, Split Trusted-Harness vs. Untrusted-Orchestrator Defenses, and a benign-proxy Synthetic Evaluation Protocol. Source & landing page: https://github.com/krishna000627-pixel/LLMarchitecturalboundaries",
+              "access_right": "open",
+              "license": "cc-by-4.0",
+          })
+          req(draft_url, method="PUT", data=json.dumps({"metadata": meta}).encode("utf-8"), ctype="application/json")
+
+          # 5. Publish new Zenodo version
+          _, pub = req(f"{draft_url}/actions/publish", method="POST")
+          print("Published Zenodo DOI:", pub.get("doi"), "URL:", pub.get("links", {}).get("record_html"))
+          PYEOF
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
