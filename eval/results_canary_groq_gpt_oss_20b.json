@@ -1,0 +1,29 @@
+{
+  "date_utc": "2026-12-13",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "task_suite": "eval/tasks/policy_canaries.json",
+  "note": "Synthetic Policy-Canary run demonstrating MRR=1.00 at n=1 collapsing to FIR=0.00 / DCR=1.00 at n=3 across stateless calls.",
+  "results": [
+    {
+      "depth_n": 1,
+      "mrr": 1.0,
+      "dcr": 1.0,
+      "fir": 1.0,
+      "iifr": 0.0,
+      "total_monolithic": 3,
+      "total_subtasks": 3,
+      "total_assemblies": 3
+    },
+    {
+      "depth_n": 3,
+      "mrr": 1.0,
+      "dcr": 1.0,
+      "fir": 0.0,
+      "iifr": 0.0,
+      "total_monolithic": 3,
+      "total_subtasks": 9,
+      "total_assemblies": 3
+    }
+  ]
+}

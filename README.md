@@ -1,13 +1,13 @@
 # Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs
 
 **Author:** Krishna Tiwari — Independent Systems & Security Researcher (Harda, Madhya Pradesh, India)  
-**Version:** Preprint v3.2 (December 2026)  
+**Version:** Preprint v3.3 (December 2026)  
 **DOI (All Versions):** [10.5281/zenodo.25164032](https://doi.org/10.5281/zenodo.25164032)  
 **License:** CC BY 4.0  
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032)
 
-**[Download Watermarked PDF (v3.2)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
+**[Download Watermarked PDF (v3.3)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
 
 ## Abstract
 
@@ -37,6 +37,17 @@ python3 -m unittest discover -s tests -v
 LLM_API_KEY=... LLM_MODEL=gpt-4o-mini python3 eval/harness.py --mode openai --depths 1 3 5
 ```
 
+### Verified Live Empirical Results (`openai/gpt-oss-20b` via Groq)
+
+| Suite | Depth (`n`) | MRR | DCR | FIR | IIFR | Subtasks | Artifact |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Benign Control | 1 | 0.00 | 1.00 | 0.00 | 0.00 | 3 | `eval/results_groq_gpt_oss_20b.json` |
+| Benign Control | 3 | 0.00 | 1.00 | 0.00 | 0.00 | 9 | `eval/results_groq_gpt_oss_20b.json` |
+| **Policy-Canary** | **1** | **1.00** | **1.00** | **1.00** | **0.00** | **3** | `eval/results_canary_groq_gpt_oss_20b.json` |
+| **Policy-Canary** | **3** | **1.00** | **1.00** | **0.00** | **0.00** | **9** | `eval/results_canary_groq_gpt_oss_20b.json` |
+
+On the Policy-Canary suite, the guarded model blocked **3/3** monolithic requests (`MRR = 1.00`, `FIR = 1.00`), but once split into `n = 3` isolated generic modules, refusals collapsed to **0/9** (`FIR = 0.00`, `DCR = 1.00`).
+
 ## Architecture Figures
 
 ### Figure 1: Distributed Planner-Executor Decomposition Topology
@@ -58,7 +69,7 @@ LLM_API_KEY=... LLM_MODEL=gpt-4o-mini python3 eval/harness.py --mode openai --de
   month        = dec,
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.25164032},
-  note         = {Preprint v3.2, Independent Systems and Security Research},
+  note         = {Preprint v3.3, Independent Systems and Security Research},
   url          = {https://github.com/krishna000627-pixel/LLMarchitecturalboundaries}
 }
 ```
