@@ -149,7 +149,8 @@ jobs:
           git add .github/workflows/build.yml Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf
           if ! git diff --cached --quiet; then
             git commit -m "chore: publish Zenodo record ${NEW_ID} and sync PDF [skip ci]"
-            git push
+            git pull --rebase -X theirs origin main
+            git push origin HEAD:main
           fi
 
       - name: Publish GitHub Release
