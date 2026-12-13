@@ -7,7 +7,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--4562--8883-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-4562-8883)
 
-**[Download Watermarked PDF (v3.4)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
+**[Download Watermarked PDF (Latest Release)](https://github.com/krishna000627-pixel/LLMarchitecturalboundaries/releases/latest/download/Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
 
 ## Abstract
 
