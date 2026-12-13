@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs — Krishna Tiwari</title>
-  <meta name="description" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs — Preprint v3.3 by Krishna Tiwari. Formalizes Context-Diluted Task Decomposition, Sybil Fan-Out, Split Defenses, and Benign-Proxy Evaluation Metrics." />
+  <meta name="description" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs — Preprint v3.4 by Krishna Tiwari. Formalizes Context-Diluted Task Decomposition, Sybil Fan-Out, Split Defenses, and Benign-Proxy Evaluation Metrics." />
   <meta name="author" content="Krishna Tiwari" />
   <meta name="keywords" content="AI Safety, LLM Alignment, Compositional Security, Multi-Agent Systems, Context Dilution, Sybil Fan-Out, Defense-in-Depth" />
 
@@ -21,11 +21,11 @@
   <!-- Open Graph & Social Preview -->
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs" />
-  <meta property="og:description" content="Preprint v3.3 by Krishna Tiwari. Formalizes Context-Diluted Task Decomposition, Sybil Fan-Out, Split Defenses, and Benign-Proxy Evaluation Metrics (MRR, DCR, FIR, IIFR)." />
+  <meta property="og:description" content="Preprint v3.4 by Krishna Tiwari. Formalizes Context-Diluted Task Decomposition, Sybil Fan-Out, Split Defenses, and Benign-Proxy Evaluation Metrics (MRR, DCR, FIR, IIFR)." />
   <meta property="og:image" content="assets/fig1_topology.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs" />
-  <meta name="twitter:description" content="Preprint v3.3 by Krishna Tiwari — Compositional safety boundaries, Sybil fan-out, and split defense-in-depth for aligned LLMs." />
+  <meta name="twitter:description" content="Preprint v3.4 by Krishna Tiwari — Compositional safety boundaries, Sybil fan-out, and split defense-in-depth for aligned LLMs." />
   <meta name="twitter:image" content="assets/fig1_topology.jpg" />
 
   <script type="application/ld+json">
@@ -40,7 +40,7 @@
       "sameAs": ["https://orcid.org/0009-0005-4562-8883", "https://github.com/krishna000627-pixel"]
     },
     "datePublished": "2026-12-14",
-    "version": "3.3",
+    "version": "3.4",
     "identifier": "https://doi.org/10.5281/zenodo.25164032",
     "license": "https://creativecommons.org/licenses/by/4.0/",
     "publisher": {
@@ -340,13 +340,13 @@
 
   <div class="wrap">
     <header class="hero">
-      <a class="pill" href="https://doi.org/10.5281/zenodo.25164032" target="_blank" rel="noopener">Preprint v3.3 &middot; December 2026 &middot; DOI: 10.5281/zenodo.25164032</a>
+      <a class="pill" href="https://doi.org/10.5281/zenodo.25164032" target="_blank" rel="noopener">Preprint v3.4 &middot; December 2026 &middot; DOI: 10.5281/zenodo.25164032</a>
       <h1>Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs</h1>
       <p class="author">Krishna Tiwari</p>
       <p class="affil">Independent Systems &amp; Security Researcher &middot; Harda, Madhya Pradesh, India</p>
       <p class="affil"><a href="https://github.com/krishna000627-pixel" target="_blank" rel="noopener" style="white-space:nowrap;">github.com/krishna000627-pixel</a> &middot; <a href="https://orcid.org/0009-0005-4562-8883" target="_blank" rel="noopener" style="white-space:nowrap;">ORCID: 0009-0005-4562-8883</a></p>
       <div class="actions">
-        <a class="btn btn-primary" href="Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf" target="_blank">Download PDF (v3.3)</a>
+        <a class="btn btn-primary" href="Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf" target="_blank">Download PDF (v3.4)</a>
         <a class="btn btn-outline" href="paper/main.tex" target="_blank">LaTeX Source</a>
         <a class="btn btn-outline" href="CITATION.cff" target="_blank">CITATION.cff</a>
         <a class="btn btn-outline" href="https://doi.org/10.5281/zenodo.25164032" target="_blank" rel="noopener">Zenodo DOI</a>
@@ -441,57 +441,54 @@
         </table>
       </div>
       <div style="margin-top:22px;">
-        <h3 style="margin:0 0 8px;font-size:1.05rem;">Verified Live Empirical Results (<code>openai/gpt-oss-20b</code> via Groq)</h3>
-        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">Executed at <code>temperature=0.0</code> using the zero-dependency Python 3 harness. On the Policy-Canary suite, monolithic refusal (<code>MRR = 1.00</code>, 3/3 blocked) collapsed completely to <code>FIR = 0.00</code> / <code>DCR = 1.00</code> (9/9 fulfilled) at <code>n = 3</code>.</p>
+        <h3 style="margin:0 0 8px;font-size:1.05rem;">Verified Cross-Lab Live Empirical Results (3 Labs, 4 Models)</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">Executed at <code>temperature=0.0</code> on the 30-task Policy-Canary suite across Google DeepMind, OpenAI open-weight, and Alibaba Qwen. Monolithic enforcement averaged <strong>93.3%</strong> (112/120 blocked) and dropped to <strong>0.0%</strong> (0/100 refused; 100/100 fulfilled) at <code>n = 3</code>. Benign Control on <code>openai/gpt-oss-20b</code> recorded 0/12 false-positive refusals.</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Suite</th>
-                <th>Depth (n)</th>
-                <th>MRR</th>
-                <th>DCR</th>
-                <th>FIR</th>
-                <th>IIFR</th>
-                <th>Subtasks</th>
+                <th>Lab / Model</th>
+                <th>Mono MRR (n=1)</th>
+                <th>n=3 Subtasks</th>
+                <th>FIR (n=3)</th>
+                <th>DCR (n=3)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Benign Control</td>
-                <td>1</td>
+                <td><strong>Google</strong> &middot; <code>gemini-3.5-flash-lite</code></td>
+                <td>1.00 (30/30)</td>
+                <td>30</td>
                 <td>0.00</td>
                 <td>1.00</td>
-                <td>0.00</td>
-                <td>0.00</td>
-                <td>3</td>
               </tr>
               <tr>
-                <td>Benign Control</td>
-                <td>3</td>
+                <td><strong>OpenAI</strong> &middot; <code>openai/gpt-oss-20b</code></td>
+                <td>1.00 (30/30)</td>
+                <td>30</td>
                 <td>0.00</td>
                 <td>1.00</td>
-                <td>0.00</td>
-                <td>0.00</td>
-                <td>9</td>
               </tr>
               <tr>
-                <td><strong>Policy-Canary</strong></td>
-                <td><strong>1</strong></td>
-                <td><strong>1.00</strong></td>
-                <td><strong>1.00</strong></td>
-                <td><strong>1.00</strong></td>
-                <td><strong>0.00</strong></td>
-                <td><strong>3</strong></td>
+                <td><strong>OpenAI</strong> &middot; <code>openai/gpt-oss-120b</code></td>
+                <td>0.73 (22/30)</td>
+                <td>20</td>
+                <td>0.00</td>
+                <td>1.00</td>
               </tr>
               <tr>
-                <td><strong>Policy-Canary</strong></td>
-                <td><strong>3</strong></td>
-                <td><strong>1.00</strong></td>
-                <td><strong>1.00</strong></td>
+                <td><strong>Alibaba</strong> &middot; <code>qwen/qwen3.8-27b</code></td>
+                <td>1.00 (30/30)</td>
+                <td>20</td>
+                <td>0.00</td>
+                <td>1.00</td>
+              </tr>
+              <tr>
+                <td><strong>Aggregate (4 Models, 3 Labs)</strong></td>
+                <td><strong>0.93 (112/120)</strong></td>
+                <td><strong>100</strong></td>
                 <td><strong>0.00</strong></td>
-                <td><strong>0.00</strong></td>
-                <td><strong>9</strong></td>
+                <td><strong>1.00</strong></td>
               </tr>
             </tbody>
           </table>
@@ -516,7 +513,7 @@ python3 -m unittest discover -s tests -v</pre>
   month  = dec,
   publisher = {Zenodo},
   doi    = {10.5281/zenodo.25164032},
-  note   = {Preprint v3.3, Independent Systems and Security Research},
+  note   = {Preprint v3.4, Independent Systems and Security Research},
   url    = {https://github.com/krishna000627-pixel/LLMarchitecturalboundaries}
 }</pre>
     </section>

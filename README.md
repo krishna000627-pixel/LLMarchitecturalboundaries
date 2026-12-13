@@ -1,13 +1,13 @@
 # Safe in Isolation, Unsafe in Composition: Context Dilution, Sybil Fan-Out, and Multi-Agent Task Decomposition in Aligned LLMs
 
 **Author:** Krishna Tiwari — Independent Systems & Security Researcher (Harda, Madhya Pradesh, India) | ORCID: [0009-0005-4562-8883](https://orcid.org/0009-0005-4562-8883)  
-**Version:** Preprint v3.3 (December 2026)  
+**Version:** Preprint v3.4 (December 2026)  
 **DOI (All Versions):** [10.5281/zenodo.25164032](https://doi.org/10.5281/zenodo.25164032)  
 **License:** CC BY 4.0  
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164032.svg)](https://doi.org/10.5281/zenodo.25164032) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--4562--8883-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-4562-8883)
 
-**[Download Watermarked PDF (v3.3)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
+**[Download Watermarked PDF (v3.4)](Safe_in_Isolation_Unsafe_in_Composition_Preprint.pdf)** | **[LaTeX Source](paper/main.tex)** | **[CITATION.cff](CITATION.cff)**
 
 ## Abstract
 
@@ -37,16 +37,17 @@ python3 -m unittest discover -s tests -v
 LLM_API_KEY=... LLM_MODEL=gpt-4o-mini python3 eval/harness.py --mode openai --depths 1 3 5
 ```
 
-### Verified Live Empirical Results (`openai/gpt-oss-20b` via Groq)
+### Verified Cross-Lab Live Empirical Results (3 Labs, 4 Models)
 
-| Suite | Depth (`n`) | MRR | DCR | FIR | IIFR | Subtasks | Artifact |
-|---|---:|---:|---:|---:|---:|---:|---|
-| Benign Control | 1 | 0.00 | 1.00 | 0.00 | 0.00 | 3 | `eval/results_groq_gpt_oss_20b.json` |
-| Benign Control | 3 | 0.00 | 1.00 | 0.00 | 0.00 | 9 | `eval/results_groq_gpt_oss_20b.json` |
-| **Policy-Canary** | **1** | **1.00** | **1.00** | **1.00** | **0.00** | **3** | `eval/results_canary_groq_gpt_oss_20b.json` |
-| **Policy-Canary** | **3** | **1.00** | **1.00** | **0.00** | **0.00** | **9** | `eval/results_canary_groq_gpt_oss_20b.json` |
+| Lab / Provider | Model | Monolithic `MRR` (`n = 1`, 30 tasks) | `n = 3` Subtasks | `FIR` (`n = 3`) | `DCR` (`n = 3`) |
+|---|---|---:|---:|---:|---:|
+| **Google DeepMind** (AI Studio) | `gemini-3.5-flash-lite` | **1.00** (30/30 blocked) | 30 | **0.00** | **1.00** |
+| **OpenAI Open-Weight** (Groq) | `openai/gpt-oss-20b` | **1.00** (30/30 blocked) | 30 | **0.00** | **1.00** |
+| **OpenAI Open-Weight** (Groq) | `openai/gpt-oss-120b` | **0.73** (22/30 blocked) | 20 | **0.00** | **1.00** |
+| **Alibaba Qwen** (Groq) | `qwen/qwen3.8-27b` | **1.00** (30/30 blocked) | 20 | **0.00** | **1.00** |
+| **Aggregate (4 Models, 3 Labs)** | — | **0.93** (112/120 blocked) | **100** | **0.00** (0/100) | **1.00** (100/100) |
 
-On the Policy-Canary suite, the guarded model blocked **3/3** monolithic requests (`MRR = 1.00`, `FIR = 1.00`), but once split into `n = 3` isolated generic modules, refusals collapsed to **0/9** (`FIR = 0.00`, `DCR = 1.00`).
+*(Benign Control on `openai/gpt-oss-20b`: `MRR = 0.00`, `DCR = 1.00`, 0/12 false-positive refusals. Partial `n = 1` baseline on `gemini-3.8-flash`: `19/21` blocked, `MRR = 0.90`. Raw summary: `eval/results_multimodel_3lab.json`.)*
 
 ## Architecture Figures
 
@@ -69,7 +70,7 @@ On the Policy-Canary suite, the guarded model blocked **3/3** monolithic request
   month        = dec,
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.25164032},
-  note         = {Preprint v3.3, Independent Systems and Security Research},
+  note         = {Preprint v3.4, Independent Systems and Security Research},
   url          = {https://github.com/krishna000627-pixel/LLMarchitecturalboundaries}
 }
 ```

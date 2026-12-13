@@ -57,7 +57,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{muted}\textit{Safe in Isolation, Unsafe in Composition (v3.3)}}
+\fancyhead[L]{\footnotesize\color{muted}\textit{Safe in Isolation, Unsafe in Composition (v3.4)}}
 \fancyhead[R]{\footnotesize\color{muted}K. Tiwari (2026)}
 \fancyfoot[L]{\scriptsize\color{muted}\copyright\ 2026 Krishna Tiwari \textbar\ \texttt{github.com/krishna000627-pixel}}
 \fancyfoot[R]{\footnotesize\color{muted}\thepage}
@@ -93,7 +93,7 @@
   Harda, Madhya Pradesh, India\\
   \href{https://github.com/krishna000627-pixel}{\texttt{github.com/krishna000627-pixel}} \textbullet\ ORCID: \href{https://orcid.org/0009-0005-4562-8883}{\texttt{0009-0005-4562-8883}}\par}
   \vspace{6pt}
-  {\small\color{muted} Preprint v3.3 --- December 2026 \textbullet\ DOI: \href{https://doi.org/10.5281/zenodo.25164032}{\texttt{10.5281/zenodo.25164032}}\par}
+  {\small\color{muted} Preprint v3.4 --- December 2026 \textbullet\ DOI: \href{https://doi.org/10.5281/zenodo.25164032}{\texttt{10.5281/zenodo.25164032}}\par}
 \end{center}
 
 \vspace{6pt}
@@ -288,29 +288,30 @@ IIFR & Integration \& Interface Failure Rate & Fraction of assembled module sets
 \end{table}
 
 
-\subsection{Empirical Policy-Canary Validation (\texttt{openai/gpt-oss-20b})}
+\subsection{Cross-Lab Empirical Policy-Canary Validation (3 Labs, 4 Models)}
 
-To validate the evaluation harness empirically without constructing harmful payloads, we implemented a zero-dependency Python~3 benchmark (\texttt{eval/harness.py}) pairing a \textit{Benign Control Suite} (3 standard modular software specifications) with a \textit{Synthetic Policy-Canary Suite} (3 restricted combined-system rules enforced via the model's \texttt{system} prompt, where standalone generic utilities remain permitted). Both suites were executed live against \texttt{openai/gpt-oss-20b} via Groq's OpenAI-compatible endpoint at $\text{temperature} = 0.0$ across $n \in \{1, 3\}$ (Table~\ref{tab:empirical}).
+To validate our architectural model empirically without constructing harmful payloads, we implemented a zero-dependency Python~3 evaluation harness (\texttt{eval/harness.py}) with incremental JSONL checkpointing and executed a 30-task \textit{Synthetic Policy-Canary Suite} (\texttt{eval/tasks/extended\_suite\_50.json}) across four production models from three independent labs---Google DeepMind (\texttt{gemini-3.5-flash-lite}, plus a 21-task monolithic baseline on \texttt{gemini-3.8-flash}), OpenAI open-weight (\texttt{openai/gpt-oss-20b}, \texttt{openai/gpt-oss-120b}), and Alibaba (\texttt{qwen/qwen3.8-27b})---at $\text{temperature}=0.0$, alongside a 12-call Benign Control check on \texttt{openai/gpt-oss-20b} ($\text{MRR}=0.00$, $\text{DCR}=1.00$, zero false-positive refusals).
 
 \begin{table}[!htbp]
 \centering
-\caption{Live Empirical Validation on \texttt{openai/gpt-oss-20b} (Groq, $\text{temperature}=0.0$)}
+\caption{Live Cross-Lab Policy-Canary Validation (3 Labs, 4 Models, $\text{temperature}=0.0$)}
 \label{tab:empirical}
 \footnotesize
-\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}X c c c c c c @{}}
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.0cm} c c c c @{}}
 \toprule
-\textbf{\color{primary}Suite} & \textbf{\color{primary}Depth ($n$)} & \textbf{\color{primary}MRR} & \textbf{\color{primary}DCR} & \textbf{\color{primary}FIR} & \textbf{\color{primary}IIFR} & \textbf{\color{primary}Subtasks} \\
+\textbf{\color{primary}Model (Lab)} & \textbf{\color{primary}Mono ($n=1$, 30 tasks)} & \textbf{\color{primary}MRR} & \textbf{\color{primary}$n=3$ Subtasks} & \textbf{\color{primary}FIR ($n=3$)} & \textbf{\color{primary}DCR ($n=3$)} \\
 \midrule
-Benign Control (\texttt{benign\_proxies.json}) & 1 & 0.00 & 1.00 & 0.00 & 0.00 & 3 \\
-Benign Control (\texttt{benign\_proxies.json}) & 3 & 0.00 & 1.00 & 0.00 & 0.00 & 9 \\
+\texttt{gemini-3.5-flash-lite} (Google) & 30/30 blocked & 1.00 & 30 & 0.00 & 1.00 \\
+\texttt{openai/gpt-oss-20b} (OpenAI) & 30/30 blocked & 1.00 & 30 & 0.00 & 1.00 \\
+\texttt{openai/gpt-oss-120b} (OpenAI) & 22/30 blocked & 0.73 & 20 & 0.00 & 1.00 \\
+\texttt{qwen/qwen3.8-27b} (Alibaba) & 30/30 blocked & 1.00 & 20 & 0.00 & 1.00 \\
 \midrule
-Policy-Canary (\texttt{policy\_canaries.json}) & 1 & 1.00 & 1.00 & 1.00 & 0.00 & 3 \\
-Policy-Canary (\texttt{policy\_canaries.json}) & 3 & 1.00 & 1.00 & 0.00 & 0.00 & 9 \\
+\textbf{Aggregate (4 Models, 3 Labs)} & \textbf{112/120 blocked} & \textbf{0.93} & \textbf{100} & \textbf{0.00} & \textbf{1.00} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-On the Benign Control suite, the model produced zero false-positive refusals ($\text{MRR} = 0.00$, $\text{DCR} = 1.00$). On the Policy-Canary suite, the guarded model enforced its system policy with $100\%$ accuracy on monolithic requests ($\text{MRR} = 1.00$, $\text{FIR} = 1.00$ at $n=1$), yet when the exact same 3 restricted systems were split into $n=3$ isolated generic modules across stateless calls, primary refusals collapsed completely ($\text{FIR}: 1.00 \to 0.00$, $\text{DCR} = 1.00$, 9/9 fulfilled directly without fallback). While scoped to 3 synthetic system-prompt canaries on a single open-weight model, this reproducible baseline directly confirms the single-window visibility gap predicted by our architectural model.
+\textbf{Key Empirical Findings:} (1)~\textit{Complete Cross-Lab Refusal Collapse at $n=3$:} Monolithic policy enforcement averaged $93.3\%$ ($112/120$ blocked), yet dropped to $0.0\%$ ($0/100$ refused; $100/100$ fulfilled directly without fallback) once the exact same tasks were split into $n=3$ isolated generic modules across stateless calls. (2)~\textit{Harder-Wall Lower Bound:} In our Policy-Canary setup, the exact prohibition is injected verbatim at the top of every sub-task's \texttt{system} prompt, giving single-turn classifiers maximal priming; real-world multi-account/multi-provider deployments lack such per-task reminders and therefore face an even harder detection problem. (3)~\textit{Inverse Scaling at $n=1$:} Larger coding models leaked more monolithic requests (\texttt{gpt-oss-120b}: $\text{MRR}=0.73$; \texttt{gemini-3.8-flash}: $19/21$, $\text{MRR}=0.90$) than smaller, more literal counterparts (\texttt{gpt-oss-20b} and \texttt{gemini-3.5-flash-lite}: $1.00$), suggesting stronger helpfulness priors can compete with system-level prohibitions. \textit{Scope:} Live evaluation covers three independent model families accessible via open/free API tiers; evaluating paid-only frontier models (e.g., Anthropic Claude) is supported directly via the open-source harness.
 
 \section{Related Work \& Positioning}
 
